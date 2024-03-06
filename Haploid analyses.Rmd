@@ -1,5 +1,5 @@
 ---
-title: "Haploid analysis"
+title: "Haploid analysis DR. Alice Godden"
 output: html_notebook
 ---
 
