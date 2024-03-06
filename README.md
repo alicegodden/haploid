@@ -8,7 +8,7 @@ All python scripts compatible with Python v3.11
 
 snpeff.py # dot plots for all 25 chromosomes
 
-Coverage.py # to show sequencing depth
+average.py , coverage.py, violinplot.py and boxplot.py, # to show sequencing depth
 
 tstvplot.py # to show structural variations
 
