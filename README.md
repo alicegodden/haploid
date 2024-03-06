@@ -3,8 +3,10 @@ Haploid selection project
 
 R markdown - Haploid analyses.Rmd
 
-Python Scripts: # python v3.11
-Variant plots.py # dot plots for all 25 chromosomes
+# Python Scripts: 
+All python scripts compatible with Python v3.11
+
+snpeff.py # dot plots for all 25 chromosomes
 
 Coverage.py # to show sequencing depth
 
