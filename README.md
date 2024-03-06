@@ -1,6 +1,11 @@
 # Haploid
 Haploid selection project
 
+# Bash scripts pipeline
+TBC
+
+# R notebook
+
 R markdown - Haploid analyses.Rmd
 
 # Python Scripts
