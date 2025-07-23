@@ -5,14 +5,14 @@ library(dplyr)
 library(tidyr)
 library(ggrepel) # For non-overlapping text labels
 library(viridis) # For color palettes, though not directly used for genes in this version
-
+# ~/Desktop/Projects/Haploid selection project/2025/fst_tajd
 # --- Load data ---
 # Read the Tajima's D data
-file_path_tajima <- "Taj_F1S_F1L_100kbwindow.Tajima.D"
+file_path_tajima <- "Taj_F3S_F3L_100kbwindow.Tajima.D"
 tajima_data <- read.table(file_path_tajima, header = TRUE, sep = "\t")
 
 # Read the FST data
-file_path_fst <- "FST_F1Sv_F1L_362_100kb.windowed.weir.fst"
+file_path_fst <- "FST_F3Sv_F3L_362_100kb.windowed.weir.fst"
 fst_data <- read.table(file_path_fst, header = TRUE, sep = "\t")
 
 # Load gene data
@@ -188,7 +188,7 @@ if (nrow(genes_to_plot_final) > 0) {
       nudge_y = genes_to_plot_final$label_y_staggered,
       color = "black",       # Text color
       segment.color = "black", segment.alpha = 0.25, # Connecting line color
-      size = 3.0,
+      size = 6.0, # make gene name labels bigger 6-7 for chr10 5 for chr4
       fontface = "bold",
       box.padding = 0.4,          # Padding around label text
       point.padding = 0.4,        # Minimum distance from the data point
@@ -229,7 +229,7 @@ plot <- plot +
   )+
   scale_alpha_continuous(guide = "none") + # Hide alpha legend as alpha is set directly
   labs(
-    title = paste0("Tajima's D & FST for Chr. ", target_chromosome, ": F1SAT v F1LAT"),
+    title = paste0("Tajima's D & FST for Chr. ", target_chromosome, ": F3SAT v F3LAT"),
     x = "Genomic Position",
     color = "Metric"
   ) +
@@ -238,19 +238,19 @@ plot <- plot +
   theme(
     panel.grid.major = element_line(color = "gray90"),
     panel.grid.minor = element_blank(),
-    axis.text.y = element_text(color = "steelblue", size = 10, face = "bold"),
-    axis.text.y.right = element_text(color = "#E69F00", size = 10, face = "bold"),
-    axis.text.x = element_text(color = "black", size = 10, face="bold"),
-    axis.title.y = element_text(color = "steelblue", size = 12, face = "bold"),
-    axis.title.y.right = element_text(color = "#E69F00", size = 12, face = "bold"),
-    axis.title = element_text(size = 12, face = "bold"),
-    plot.title = element_text(hjust = 0.5, size = 12.5, face = "bold", margin = margin(b = 5)),
+    axis.text.y = element_text(color = "steelblue", size = 15, face = "bold"),
+    axis.text.y.right = element_text(color = "#E69F00", size = 15, face = "bold"),
+    axis.text.x = element_text(color = "black", size = 15, face="bold"),
+    axis.title.y = element_text(color = "steelblue", size = 15, face = "bold"),
+    axis.title.y.right = element_text(color = "#E69F00", size = 15, face = "bold"),
+    axis.title = element_text(size = 15, face = "bold"),
+    plot.title = element_text(hjust = 0.5, size = 15, face = "bold", margin = margin(b = 5)),
     legend.text = element_text(face = "bold"),
     legend.position = "top"
   )
 
 # Save the plot as a high-resolution file
-ggsave(paste0("TajimasD_and_FST_F1S_F1L_Chromosome_", target_chromosome, "_with_centromere_and_genes.png"), plot, width = 15, height = 9, dpi = 600)
+ggsave(paste0("TajimasD_and_FST_F3S_F3L_Chromosome_", target_chromosome, "_with_centromere_and_genes.png"), plot, width = 15, height = 9, dpi = 600)
 
 # Print the plot
 print(plot)
