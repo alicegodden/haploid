@@ -10,9 +10,9 @@ from collections import defaultdict
 # Define default filenames based on your request
 # Note: I'm using generic defaults here for maximum compatibility,
 # but the script will accept your specified paths via command line arguments.
-DEFAULT_F0_VCF = "/Users/alicegodden/PycharmProjects/retroseq/haploid_2025/retroseq_unique_25/F0merged_win100_Gq_40_FL_7.vcf"
-DEFAULT_F1_VCF = "/Users/alicegodden/PycharmProjects/retroseq/haploid_2025/retroseq_unique_25/F1LATmerged_win100_Gq_40_FL_7.vcf"
-DEFAULT_F3_VCF = "/Users/alicegodden/PycharmProjects/retroseq/haploid_2025/retroseq_unique_25/F3LATmerged_win100_Gq_40_FL_7.vcf"
+DEFAULT_F0_VCF = "F0merged_win100_Gq_40_FL_7.vcf"
+DEFAULT_F1_VCF = "F1SATmerged_win100_Gq_40_FL_7.vcf"
+DEFAULT_F3_VCF = "F3SATmerged_win100_Gq_40_FL_7.vcf"
 
 
 # Type alias for clarity: Key is CHROM:POS, Value is TE Family Name (e.g., 'Alu', 'L1')
@@ -119,18 +119,18 @@ from collections import defaultdict
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Filter Transposable Elements (TEs) across three VCF generations (F0, F1LAT, F3LAT) and retains TE family information."
+        description="Filter Transposable Elements (TEs) across three VCF generations (F0, F1SAT, F3SAT) and retains TE family information."
     )
     # The user's specific file paths are used here if the script is run without arguments
     parser.add_argument('-f0', '--vcf_f0',
-                        default="/Users/alicegodden/PycharmProjects/retroseq/haploid_2025/retroseq_unique_25/F0merged_win100_Gq_40_FL_7.vcf",
+                        default="F0merged_win100_Gq_40_FL_7.vcf",
                         help=f"Path to the F0 generation VCF file (Default: {DEFAULT_F0_VCF})")
     parser.add_argument('-f1', '--vcf_f1',
-                        default="/Users/alicegodden/PycharmProjects/retroseq/haploid_2025/retroseq_unique_25/F1SATmerged_win100_Gq_40_FL_7.vcf",
-                        help=f"Path to the F1LAT generation VCF file (Default: {DEFAULT_F1_VCF})")
+                        default="F1SATmerged_win100_Gq_40_FL_7.vcf",
+                        help=f"Path to the F1SAT generation VCF file (Default: {DEFAULT_F1_VCF})")
     parser.add_argument('-f3', '--vcf_f3',
-                        default="/Users/alicegodden/PycharmProjects/retroseq/haploid_2025/retroseq_unique_25/F3SATmerged_win100_Gq_40_FL_7.vcf",
-                        help=f"Path to the F3LAT generation VCF file (Default: {DEFAULT_F3_VCF})")
+                        default="F3SATmerged_win100_Gq_40_FL_7.vcf",
+                        help=f"Path to the F3SAT generation VCF file (Default: {DEFAULT_F3_VCF})")
 
     args = parser.parse_args()
 
@@ -199,18 +199,18 @@ def main():
     print(f"[SUMMARY] Removed TEs (F1 not in F3): {len(removed_F1_F3_TEs)}")
 
     # --- 9. Write Results ---
-    write_results("RETAINED_ALL", retained_TEs, "Transposable Elements (TEs) retained across F0, F1LAT, and F3LAT.")
+    write_results("RETAINED_ALL", retained_TEs, "Transposable Elements (TEs) retained across F0, F1SAT, and F3SAT.")
     write_results("UNIQUE_F0", unique_F0_TEs,
-                  "Transposable Elements (TEs) unique to the F0 generation (not in F1LAT or F3LAT).")
+                  "Transposable Elements (TEs) unique to the F0 generation (not in F1SAT or F3SAT).")
     write_results("UNIQUE_F1", unique_F1_TEs,
-                  "Transposable Elements (TEs) unique to the F1LAT generation (not in F0 or F3LAT).")
-    write_results("RETAINED_F1_F3", retained_F1_F3_TEs, "Transposable Elements (TEs) present in BOTH F1LAT and F3LAT.")
+                  "Transposable Elements (TEs) unique to the F1SAT generation (not in F0 or F3SAT).")
+    write_results("RETAINED_F1_F3", retained_F1_F3_TEs, "Transposable Elements (TEs) present in BOTH F1SAT and F3SAT.")
     write_results("NOVEL_F1_RETAINED_F3", novel_F1_retained_F3_TEs,
-                  "Transposable Elements (TEs) novel in F1 (not in F0) and retained in F3LAT.")
+                  "Transposable Elements (TEs) novel in F1 (not in F0) and retained in F3SAT.")
     write_results("UNIQUE_F3", unique_F3_TEs,
-                  "Transposable Elements (TEs) unique to the F3LAT generation (not in F0 or F1LAT).")
+                  "Transposable Elements (TEs) unique to the F3SAT generation (not in F0 or F1SAT).")
     write_results("REMOVED_F1_F3", removed_F1_F3_TEs,
-                  "Transposable Elements (TEs) present in F1LAT but NOT found in F3LAT.")
+                  "Transposable Elements (TEs) present in F1SAT but NOT found in F3SAT.")
 
 
 if __name__ == "__main__":
