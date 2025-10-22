@@ -3,6 +3,7 @@
 
 # Purpose- taking CaseControl outputs from Snp sift and looking for enriched and depleted variants in SAT (ctrl) and LAT (exp) groups
 
+#F1
 import pandas as pd
 import matplotlib.pyplot as plt
 import numpy as np
@@ -66,8 +67,8 @@ enriched = significant[significant["freq_diff"] > 0]
 depleted = significant[significant["freq_diff"] < 0]
 
 # Export to TSV
-enriched.to_csv("significant_enriched_variants.tsv", sep="\t", index=False, columns=["CHROM", "POS", "REF", "ALT", "case_freq", "ctrl_freq", "freq_diff", "cc_trend", "log_p", "gene"])
-depleted.to_csv("significant_depleted_variants.tsv", sep="\t", index=False, columns=["CHROM", "POS", "REF", "ALT", "case_freq", "ctrl_freq", "freq_diff", "cc_trend", "log_p", "gene"])
+enriched.to_csv("significant_enriched_variants_f1.tsv", sep="\t", index=False, columns=["CHROM", "POS", "REF", "ALT", "case_freq", "ctrl_freq", "freq_diff", "cc_trend", "log_p", "gene"])
+depleted.to_csv("significant_depleted_variants_f1.tsv", sep="\t", index=False, columns=["CHROM", "POS", "REF", "ALT", "case_freq", "ctrl_freq", "freq_diff", "cc_trend", "log_p", "gene"])
 
 
 # Nature-style volcano plot
@@ -78,31 +79,52 @@ plt.figure(figsize=(10, 12))
 plt.scatter(df["freq_diff"], df["log_p"], c="lightgrey", edgecolor="black", alpha=0.3, label="All variants")
 # Annotate top enriched and depleted variants
 # Annotate top enriched and depleted variants with arrows
-top_enriched = enriched.sort_values("log_p", ascending=False).head(6)
-top_depleted = depleted.sort_values("log_p", ascending=False).head(6)
+top_enriched = enriched.sort_values("log_p", ascending=False).head(5)
+top_depleted = depleted.sort_values("log_p", ascending=False).head(5)
+
+used_y_positions = []
 
 def annotate_variant(row, color):
+    # Horizontal offset based on enrichment direction
+    if row["freq_diff"] > 0:
+        x_offset = 0.011
+        ha = "left"
+    else:
+        x_offset = -0.011
+        ha = "right"
+
+    # Start with default vertical offset
+    label_y = row["log_p"] - 0.025
+
+    # Push label vertically if overlapping
+    while any(abs(label_y - used_y) < 0.045 for used_y in used_y_positions):
+        label_y += 0.05
+
+    used_y_positions.append(label_y)
+
     plt.annotate(
-        row["gene"],  # text label
-        xy=(row["freq_diff"], row["log_p"]),  # point to annotate
-        xytext=(row["freq_diff"] + 0.001, row["log_p"] + 0.001),  # label position
+        row["gene"],
+        xy=(row["freq_diff"], row["log_p"]),
+        xytext=(row["freq_diff"] + x_offset, label_y),
         textcoords="data",
-        #arrowprops=dict(arrowstyle="-", color=color, lw=0.75),
+        arrowprops=dict(arrowstyle="-", color=color, lw=0.75),
         fontsize=10,
         fontweight="bold",
         color=color,
-        ha="left"
+        ha=ha
     )
 
+
 for _, row in top_enriched.iterrows():
-    annotate_variant(row, "forestgreen")
+    annotate_variant(row, "#f47d57")
 
 for _, row in top_depleted.iterrows():
-    annotate_variant(row, "firebrick")
+    annotate_variant(row, "#691f55")
+
 
 # Highlight enriched and depleted
-plt.scatter(enriched["freq_diff"], enriched["log_p"], c="forestgreen", edgecolor="black", alpha=0.7, label="Enriched in LAT")
-plt.scatter(depleted["freq_diff"], depleted["log_p"], c="firebrick", edgecolor="black", alpha=0.7, label="Enriched in SAT")
+plt.scatter(enriched["freq_diff"], enriched["log_p"], c="#f47d57", edgecolor="black", alpha=0.7, label="Enriched in LAT")
+plt.scatter(depleted["freq_diff"], depleted["log_p"], c="#691f55", edgecolor="black", alpha=0.7, label="Enriched in SAT")
 # Count enriched and control variants
 n_case = len(enriched)
 n_control = len(depleted)
@@ -117,11 +139,11 @@ n_case = len(enriched)
 n_control = len(depleted)
 
 # Position counts inside the plot
-plt.text(x_min + 0.01, y_max - 0.275, f"Enriched in SAT: {n_control}",
-         fontsize=11, fontweight="bold", color="firebrick", ha="left")
+plt.text(x_min + 0.01, y_max - 0.375, f"Enriched in SAT: {n_control}",
+         fontsize=11, fontweight="bold", color="#691f55", ha="left")
 
-plt.text(x_max - 0.01, y_max - 0.275, f"Enriched in LAT: {n_case}",
-         fontsize=11, fontweight="bold", color="forestgreen", ha="right")
+plt.text(x_max - 0.01, y_max - 0.375, f"Enriched in LAT: {n_case}",
+         fontsize=11, fontweight="bold", color="#f47d57", ha="right")
 
 # Significance threshold
 plt.axhline(-np.log10(0.05), color="navy", linestyle="--", linewidth=1, label="p = 0.05")
@@ -139,8 +161,8 @@ plt.savefig('F1SvL_cctrend005_HIGH_volcano.png', dpi=300, bbox_inches='tight')
 plt.show()
 
 
-# if labels overlap- jitter-
 
+# F3
 import pandas as pd
 import matplotlib.pyplot as plt
 import numpy as np
@@ -221,47 +243,35 @@ top_depleted = depleted.sort_values("log_p", ascending=False).head(5)
 
 used_y_positions = []
 
+plt.scatter(df["freq_diff"], df["log_p"], c="lightgrey", edgecolor="black", alpha=0.3, label="All variants")
+# Annotate top enriched and depleted variants
+# Annotate top enriched and depleted variants with arrows
+top_enriched = enriched.sort_values("log_p", ascending=False).head(6)
+top_depleted = depleted.sort_values("log_p", ascending=False).head(6)
+
 def annotate_variant(row, color):
-    # Horizontal offset based on enrichment direction
-    if row["freq_diff"] > 0:
-        x_offset = 0.011
-        ha = "left"
-    else:
-        x_offset = -0.011
-        ha = "right"
-
-    # Start with default vertical offset
-    label_y = row["log_p"] - 0.075
-
-    # Push label vertically if overlapping
-    while any(abs(label_y - used_y) < 0.045 for used_y in used_y_positions):
-        label_y += 0.05
-
-    used_y_positions.append(label_y)
-
     plt.annotate(
-        row["gene"],
-        xy=(row["freq_diff"], row["log_p"]),
-        xytext=(row["freq_diff"] + x_offset, label_y),
+        row["gene"],  # text label
+        xy=(row["freq_diff"], row["log_p"]),  # point to annotate
+        xytext=(row["freq_diff"] + 0.001, row["log_p"] + 0.001),  # label position
         textcoords="data",
-        arrowprops=dict(arrowstyle="-", color=color, lw=0.75),
+        #arrowprops=dict(arrowstyle="-", color=color, lw=0.75),
         fontsize=10,
         fontweight="bold",
         color=color,
-        ha=ha
+        ha="left"
     )
 
-
 for _, row in top_enriched.iterrows():
-    annotate_variant(row, "forestgreen")
+    annotate_variant(row, "#f47d57")
 
 for _, row in top_depleted.iterrows():
-    annotate_variant(row, "firebrick")
+    annotate_variant(row, "#691f55")
 
 
 # Highlight enriched and depleted
-plt.scatter(enriched["freq_diff"], enriched["log_p"], c="forestgreen", edgecolor="black", alpha=0.7, label="Enriched in LAT")
-plt.scatter(depleted["freq_diff"], depleted["log_p"], c="firebrick", edgecolor="black", alpha=0.7, label="Enriched in SAT")
+plt.scatter(enriched["freq_diff"], enriched["log_p"], c="#f47d57", edgecolor="black", alpha=0.7, label="Enriched in LAT")
+plt.scatter(depleted["freq_diff"], depleted["log_p"], c="#691f55", edgecolor="black", alpha=0.7, label="Enriched in SAT")
 # Count enriched and control variants
 n_case = len(enriched)
 n_control = len(depleted)
@@ -276,11 +286,11 @@ n_case = len(enriched)
 n_control = len(depleted)
 
 # Position counts inside the plot
-plt.text(x_min + 0.01, y_max - 0.275, f"Enriched in SAT: {n_control}",
-         fontsize=11, fontweight="bold", color="firebrick", ha="left")
+plt.text(x_min + 0.01, y_max - 0.375, f"Enriched in SAT: {n_control}",
+         fontsize=11, fontweight="bold", color="#691f55", ha="left")
 
-plt.text(x_max - 0.01, y_max - 0.275, f"Enriched in LAT: {n_case}",
-         fontsize=11, fontweight="bold", color="forestgreen", ha="right")
+plt.text(x_max - 0.01, y_max - 0.375, f"Enriched in LAT: {n_case}",
+         fontsize=11, fontweight="bold", color="#f47d57", ha="right")
 
 # Significance threshold
 plt.axhline(-np.log10(0.05), color="navy", linestyle="--", linewidth=1, label="p = 0.05")
