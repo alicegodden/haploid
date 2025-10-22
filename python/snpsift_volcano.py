@@ -297,4 +297,9 @@ plt.tight_layout()
 plt.savefig('F3SvL_cctrend005_HIGH_volcano.png', dpi=300, bbox_inches='tight')
 plt.show()
 
+# to generate files for Ensembl VEP online :
+# awk 'BEGIN { OFS="\t" } NR>1 { print $1, $2, ".", $3, $4, ".", ".", "." }' significant_depleted_variants_f1.tsv> vep_input_depleted_f1.tsv
+# awk 'BEGIN { OFS="\t" } NR>1 { print $1, $2, ".", $3, $4, ".", ".", "." }' significant_enriched_variants_f1.tsv> vep_input_enriched_f1.tsv
+# awk 'BEGIN { OFS="\t" } NR>1 { print $1, $2, ".", $3, $4, ".", ".", "." }' significant_enriched_variants_f3.tsv> vep_input_enriched_f3.tsv
+# awk 'BEGIN { OFS="\t" } NR>1 { print $1, $2, ".", $3, $4, ".", ".", "." }' significant_depleted_variants_f1.tsv> vep_input_depleted_f1.tsv
 
