@@ -473,7 +473,8 @@ def main():
     plt.show()
 
     # --- 6. Raw Count Heatmap (All LAT and SAT) ---
-
+    # Add a 'Total' column to show total TEs per group
+    combined_raw_df["Total"] = combined_raw_df.sum(axis=1)
     # Determine plot height based on the combined number of groups (12)
     n_combined_groups = combined_raw_df.shape[0]
     fig_height_counts = max(8, n_combined_groups * 0.5)
