@@ -1,8 +1,6 @@
 # Title: Pedigree analysis of F0-F3 generation samples
 # Author: Dr. Alice M. Godden
-
 # build_pedigree_standalone_with_f0_pairs.py
-#when running with simple_pedigree_with_file.xlsx doesn't work doesn't give filename doesn't give all 31 sample pairs F0 either
 import pandas as pd
 import networkx as nx
 import json
@@ -11,23 +9,33 @@ import os
 
 # === INPUTS ===
 INPUT_HTML = "simple_pedigree.xlsx"   # Excel file used for HTML generation
-INPUT_CSV = "simple_pedigree.xlsx"                               # Optional Excel file for CSV only (None = use same as HTML)
+INPUT_CSV = "simple_pedigree_with_files.xlsx"                               # Optional Excel file for CSV only (None = use same as HTML)
 OUT_HTML = "pedigree_standalone_with_f0_pairs.html"
 OUT_CSV = "f0_pairs_families.csv"
 
 # === FUNCTIONS ===
 def load_and_normalize(path):
     df = pd.read_excel(path, sheet_name=0, engine='openpyxl')
-    for col in ['SMID','Mother','Father','Generation']:
+
+    # Ensure essential columns exist
+    for col in ['SMID', 'Mother', 'Father', 'Generation']:
         if col in df.columns:
-            df[col] = df[col].astype(str).str.strip().fillna('').replace({'nan':'','NaN':''})
+            df[col] = df[col].astype(str).str.strip().fillna('').replace({'nan': '', 'NaN': ''})
         else:
             df[col] = ''
+
+    # Standardize
     df['SMID'] = df['SMID'].astype(str).str.upper()
     df['Mother'] = df['Mother'].astype(str).str.upper()
     df['Father'] = df['Father'].astype(str).str.upper()
-    df['Generation'] = df['Generation'].astype(str).str.upper().replace({'':'F0'})
+    df['Generation'] = df['Generation'].astype(str).str.upper().replace({'': 'F0'})
+
+    # Ensure 'File' column exists (optional, preserve original value)
+    if 'File' not in df.columns:
+        df['File'] = ''
+
     return df
+
 
 def fix_generation(df):
     def correct_generation(smid, gen):
@@ -90,14 +98,15 @@ def compute_positions(G):
     return pos
 
 def export_f0_pair_csv(G, df, out_csv):
-    """Export F0 parent pairs CSV, including File info if available"""
+    """Export F0 parent pairs CSV, including File info for each sample."""
     import csv
 
-    # Map SMID → File if column exists
-    smid_to_file = df.set_index('SMID')['File'].to_dict() if 'File' in df.columns else {}
+    # Create mapping SMID → File (empty dict if 'File' column missing)
+    smid_to_file = df.set_index('SMID')['File'].to_dict()
+
 
     # Find all true F0 nodes
-    f0_nodes = [n for n,d in G.nodes(data=True) if d.get('generation','F0')=='F0']
+    f0_nodes = [n for n, d in G.nodes(data=True) if d.get('generation', 'F0') == 'F0']
 
     # Build all F0 parent pairs
     f0_pairs = set()
@@ -106,7 +115,7 @@ def export_f0_pair_csv(G, df, out_csv):
         m = d.get('mother')
         f = d.get('father')
         if m in f0_nodes and f in f0_nodes:
-            f0_pairs.add((m,f))
+            f0_pairs.add((m, f))
 
     def get_descendants_by_gen(start_nodes, gen_target):
         descendants = set()
@@ -114,22 +123,24 @@ def export_f0_pair_csv(G, df, out_csv):
         while stack:
             node = stack.pop()
             for child in G.successors(node):
-                child_gen = G.nodes[child].get('generation','F1')
+                child_gen = G.nodes[child].get('generation', 'F1')
                 if child_gen == gen_target:
                     descendants.add(child)
                 stack.append(child)
         return sorted(descendants)
 
-    with open(out_csv,'w',newline='',encoding='utf-8') as fh:
+    with open(out_csv, 'w', newline='', encoding='utf-8') as fh:
         writer = csv.writer(fh)
         writer.writerow(['F0 Parent Pair','F1 Descendants (File:SMID)','F2 Descendants (File:SMID)','F3 Descendants (File:SMID)'])
-        for m,f in sorted(f0_pairs):
+        for m, f in sorted(f0_pairs):
             def fmt(desc_list):
-                return "; ".join([f"{smid_to_file.get(d,'')}:{d}" if d in smid_to_file else d for d in desc_list])
-            f1 = get_descendants_by_gen([m,f],'F1')
-            f2 = get_descendants_by_gen([m,f],'F2')
-            f3 = get_descendants_by_gen([m,f],'F3')
-            writer.writerow([f"{m}_{f}", fmt(f1), fmt(f2), fmt(f3)])
+                return "; ".join([f"{smid_to_file.get(d,'NA')}:{d}" for d in desc_list])
+            f1 = get_descendants_by_gen([m, f], 'F1')
+            f2 = get_descendants_by_gen([m, f], 'F2')
+            f3 = get_descendants_by_gen([m, f], 'F3')
+            # Include File info for F0 parents as well
+            f0_label = f"{smid_to_file.get(m,'NA')}:{m}_{smid_to_file.get(f,'NA')}:{f}"
+            writer.writerow([f0_label, fmt(f1), fmt(f2), fmt(f3)])
 
     print(f"Wrote F0 parent pairs CSV: {out_csv}")
 
