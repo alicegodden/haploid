@@ -1,5 +1,6 @@
 # Title: Pedigree analysis of F0-F3 generation samples
 # Author: Dr. Alice M. Godden
+
 # build_pedigree_standalone_with_f0_pairs.py
 import pandas as pd
 import networkx as nx
@@ -9,9 +10,9 @@ import os
 
 # === INPUTS ===
 INPUT_HTML = "simple_pedigree.xlsx"   # Excel file used for HTML generation
-INPUT_CSV = "simple_pedigree_with_files.xlsx"                               # Optional Excel file for CSV only (None = use same as HTML)
-OUT_HTML = "pedigree_standalone_with_f0_pairs.html"
-OUT_CSV = "f0_pairs_families.csv"
+INPUT_CSV = "simple_pedigree_with_files_dec.xlsx"                               # Optional Excel file for CSV only (None = use same as HTML)
+OUT_HTML = "pedigree_standalone_with_f0_pairs_dec.html"
+OUT_CSV = "f0_pairs_families_dec.csv"
 
 # === FUNCTIONS ===
 def load_and_normalize(path):
