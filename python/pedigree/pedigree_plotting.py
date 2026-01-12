@@ -11,7 +11,7 @@ import os
 # === INPUTS ===
 INPUT_HTML = "simple_pedigree.xlsx"   # Excel file used for HTML generation
 INPUT_CSV = "simple_pedigree_with_files_dec.xlsx"                               # Optional Excel file for CSV only (None = use same as HTML)
-OUT_HTML = "pedigree_standalone_with_f0_pairs_dec.html"
+OUT_HTML = "pedigree_standalone_with_f0_pairs_jan26.html"
 OUT_CSV = "f0_pairs_families_dec.csv"
 
 # === FUNCTIONS ===
@@ -296,3 +296,4 @@ def main():
 
 if __name__=="__main__":
     main()
+
