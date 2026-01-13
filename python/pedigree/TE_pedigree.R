@@ -1,3 +1,6 @@
+# Title: Pedigree analysis TE's by family - GLMM
+# Author: Dr. Alice M. Godden
+
 library(glmmTMB)
 library(emmeans)
 library(dplyr)
@@ -283,4 +286,95 @@ write_csv(final_table, "TE_GLMM_contrasts_best_models.csv")
 
 cat("\nSummary of all models saved as GLMM_all_models_AIC_summary.csv")
 cat("\nContrasts from best models saved as TE_GLMM_contrasts_best_models.csv\n")
+
+
+# heatmaps
+
+# Libraries
+library(emmeans)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(RColorBrewer)
+library(scales)
+
+# ---- Helper: get predictions from a fitted model ----
+# Keeps numeric predictions as 'rate' and adds an 'outcome' label
+get_predictions <- function(model, outcome_label) {
+  emm <- emmeans(model, ~ treatment | transition, type = "response")
+  as.data.frame(emm) %>% 
+    # 'response' here is the numeric predicted mean from emmeans
+    rename(rate = response) %>% 
+    mutate(
+      outcome = outcome_label,
+      transition_treatment = paste0(transition, "_", treatment)
+    ) %>%
+    select(outcome, transition, treatment, transition_treatment, rate, SE, df, asymp.LCL, asymp.UCL)
+}
+
+# ---- Use your best models (already fitted) ----
+# m_deleted : NB2 + ZI
+# m_gained  : NB2 + ZI
+# m_retained: Poisson   (if you kept the NB2 earlier, use the Poisson best model object here)
+
+pred_deleted  <- get_predictions(m_deleted,  "deleted")
+pred_gained   <- get_predictions(m_gained,   "gained")
+pred_retained <- get_predictions(m_retained, "retained")
+
+pred_all <- bind_rows(pred_deleted, pred_gained, pred_retained)
+
+# If you want "rates per TE" rather than "predicted means at avg offset":
+# You can remove the offset effect by dividing by exp(mean(log(total_TEs))) for each group,
+# or re-estimate via emmeans with offset = 0 in the reference grid (advanced). 
+# For most purposes, the contrasts (ratios) are unchanged; the heatmap here shows predicted means.
+
+# ---- Safe log scaling (avoid zeros) ----
+# emmeans predictions from log-link models should be > 0, but guard anyway:
+min_pos <- min(pred_all$rate[pred_all$rate > 0], na.rm = TRUE)
+pred_all <- pred_all %>% mutate(rate_safe = pmax(rate, min_pos / 10))
+
+# ---- Plot: one compact heatmap (y = outcome; x = transition+treatment) ----
+rb_cols <- rev(brewer.pal(11, "RdBu"))  # Blue (low) -> White -> Red (high)
+
+p <- ggplot(pred_all, aes(x = transition_treatment, y = outcome, fill = rate_safe)) +
+  geom_tile(color = "grey85") +
+  scale_fill_gradientn(
+    colours = rb_cols,
+    trans   = "log10",
+    breaks  = trans_breaks("log10", function(x) 10^x),
+    labels  = label_number(accuracy = 0.01)
+  ) +
+  labs(
+    x = "Transition + Treatment",
+    y = NULL,
+    fill = "Predicted rate (log10)",
+    title = "Model-adjusted TE event rates (best models)"
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(
+    panel.grid = element_blank(),
+    axis.text.x = element_text(angle = 45, hjust = 1)
+  )
+
+ggsave("TE_model_heatmap.png", p, width = 8, height = 3.8, dpi = 300)
+print(p)
+
+# ---- (Optional) Facet by outcome (three small heatmaps) ----
+p_facet <- ggplot(pred_all, aes(x = transition_treatment, y = outcome, fill = rate_safe)) +
+  geom_tile(color = "grey85") +
+  facet_wrap(~ outcome, ncol = 1, scales = "free_y") +
+  scale_fill_gradientn(
+    colours = rb_cols,
+    trans   = "log10",
+    breaks  = trans_breaks("log10", function(x) 10^x),
+    labels  = label_number(accuracy = 0.01)
+  ) +
+  labs(x = "Transition + Treatment", y = NULL, fill = "Predicted rate (log10)",
+       title = "Model-adjusted TE event rates by outcome") +
+  theme_minimal(base_size = 12) +
+  theme(panel.grid = element_blank(),
+        axis.text.x = element_text(angle = 45, hjust = 1),
+        strip.text = element_text(face = "bold"))
+
+ggsave("TE_model_heatmap_facet.png", p_facet, width = 8, height = 9, dpi = 300)
 
