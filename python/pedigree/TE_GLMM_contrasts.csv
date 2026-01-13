@@ -1,0 +1,28 @@
+contrast,transition,ratio,SE,df,null,z.ratio,p.value,response,
+LAT / SAT,F0_F1,0.990227546,0.064205815,Inf,1,-0.151458982,0.879613665,deleted,ns
+LAT / SAT,F1_F3,1.460004119,0.110314294,Inf,1,5.008624495,5.48E-07,deleted,Lat has 46% more deletions than SAT and is highly significant
+,,,,,,,,,
+LAT / SAT,F0_F1,0.496381999,0.298169922,Inf,1,-1.166015206,0.243608297,retained,Lat retained few TE mutations-ns
+LAT / SAT,F1_F3,0.326689225,0.218144579,Inf,1,-1.675412917,0.093853244,retained,Lat retained few TE mutations-ns
+,,,,,,,,,
+LAT / SAT,F0_F1,1.178062042,0.092698333,Inf,1,2.082560776,0.037291278,gained,LAT gained 17% more TEs than SAT-sig
+LAT / SAT,F1_F3,0.921520338,0.066229527,Inf,1,-1.137200568,0.255454449,gained,LAT had 8?? % less gained TEs than SAT - ns
+,,,,,,,,,
+,,,,,,,,,
+,,,,,,,,,
+"Deleted- number of TE mutations that are deleted in the next generations, if they are deleted we postulate they were repaied/not retained in the next generation",,,,,,,,,
+retained- appeared in one generation and were still present in the next,,,,,,,,,
+gained - ,,,,,,,,,
+7__ How to interpret the output (plain English),,,,,,,,,
+,,,,,,,,,
+Estimate / rate ratio > 1,,,,,,,,,
+,,,,,,,,,
+LAT increases deletions / retention relative to SAT,,,,,,,,,
+,,,,,,,,,
+Estimate < 1,,,,,,,,,
+,,,,,,,,,
+LAT reduces deletions / retention,,,,,,,,,
+,,,,,,,,,
+Interaction,,,,,,,,,
+,,,,,,,,,
+"If LAT differs between F0_F1 and F1_F3, this will be clear",,,,,,,,,
