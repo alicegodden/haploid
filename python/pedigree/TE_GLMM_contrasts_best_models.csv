@@ -1,0 +1,7 @@
+contrast,transition,ratio,SE,df,null,z.ratio,p.value,response,,,
+LAT / SAT,F0_F1,0.990227546,0.064205815,Inf,1,-0.151458982,0.879613665,deleted,,NB2_ZI,negative binomial zero inflated
+LAT / SAT,F1_F3,1.460004119,0.110314294,Inf,1,5.008624495,5.48E-07,deleted,,,
+LAT / SAT,F0_F1,1.178062042,0.092698333,Inf,1,2.082560776,0.037291278,gained,,NB2_ZI,negative binomial zero inflated
+LAT / SAT,F1_F3,0.921520338,0.066229527,Inf,1,-1.137200568,0.255454449,gained,,,
+LAT / SAT,F0_F1,0.4841483,0.265475561,Inf,1,-1.32284777,0.185886007,retained,,Poisson ,
+LAT / SAT,F1_F3,0.291866029,0.163964731,Inf,1,-2.192065633,0.028374768,retained,,,
