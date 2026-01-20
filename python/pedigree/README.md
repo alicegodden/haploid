@@ -17,6 +17,7 @@ Are TE mutations retained/gained/deleted across generations and with SAT/LAT tre
   - `TE_family`: TE family classification (DNA, LINE, LTR, RC, SINE, SATELLITE)
   - `deleted`, `gained`, `retained`: TE event counts
   - `total_TEs`: Offset variable
+  - To do this generate_TE_GLMM_counts.py was used to generate the TE_family_GLMM_counts.csv file
 
 
 ---
