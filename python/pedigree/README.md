@@ -1,7 +1,11 @@
-# TE Pedigree Analysis - Publication Data Package
+# TE Pedigree Analysis - Retroseq
 
 ## Overview
 This directory contains the complete analysis of transposable element (TE) dynamics across generations in a haploid selection study. The analysis employs zero-inflated negative binomial generalized linear mixed models (GLMMs) with family as a random effect.
+For this work TEs were filtered to GC greater than or equal to 40 FL greater than or equal to 7, window set to 100. TEs were not filtered for "uniqe" TEs for this analysis- all were retained except those failing to meet the above quality filter.
+
+# Research question 
+Are TE mutations retained/gained/deleted across generations and with SAT/LAT treatment?
 
 ## Analysis files
 
