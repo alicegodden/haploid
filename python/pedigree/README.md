@@ -97,7 +97,7 @@ This directory contains the complete analysis of transposable element (TE) dynam
 
 ---
 
-## Methods Summary (for journal submission)
+## Methods Summary 
 
 **Statistical Approach:**
 Counts of TE deletions and gains were analyzed using zero-inflated negative binomial GLMMs, while TE retention counts were analyzed using standard negative binomial models. All models included `family` as a random intercept and log(total TE count) as an offset. Fixed effects were treatment, transition, and TE family. Model adequacy was confirmed via AIC comparison and zero-inflation diagnostics. Predicted rates and pairwise contrasts were estimated at response scale using the `emmeans` package.
