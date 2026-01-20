@@ -19,9 +19,8 @@ This workflow performs:
 
 ---
 
-## 🧼 Step 1 — Trim Reads (fastp)
-
 ```bash
+## 🧼 Step 1 — Trim Reads (fastp)
 fastp \
   -i sample_R1.fastq.gz \
   -I sample_R2.fastq.gz \
@@ -106,7 +105,7 @@ for (f in files) {
 }
 
 
-🏁 Outputs
+## 🏁 Outputs
 
 MEGAHIT assemblies (*.contigs.fa)
 RepeatMasker results (*.out, *.align, masked FASTA)
@@ -114,7 +113,7 @@ Divergence summaries (*.divsum)
 Cleaned CSV versions of divergence tables
 
 
-📌 Citations
+## 📌 Citations
 
 MEGAHIT: Li et al., Bioinformatics (2015)
 RepeatMasker: Smit, Hubley & Green (2013–2024)
