@@ -22,25 +22,21 @@ This directory contains the complete analysis of transposable element (TE) dynam
   - Compares candidate models (Poisson, NB1, NB2 ± zero-inflation)
   - AIC and delta-AIC values
   - Identifies best-fitting model for each outcome
-  
-  **Include in:** Main text Table or Supplementary Materials
 
 - **`TE_GLMM_contrasts_best_models.csv`** – Primary statistical contrasts
   - LAT vs. SAT treatment comparisons
   - By transition and outcome (Deleted/Gained/Retained)
   - Ratio estimates, p-values, significance indicators
-  
-  **Include in:** Main text Table
+
 
 - **`TE_GLMM_contrasts_t.csv`** – Detailed contrasts stratified by TE family
   - All pairwise contrasts by transition and TE family
   - More granular breakdown for Methods/Supplementary
-  
-  **Include in:** Supplementary Materials
+
 
 ---
 
-### 3. **Visualizations** (Essential)
+### 3. **Visualizations** 
 - **`TE_model_heatmap_by_generation.png`** – Primary figure
   - Predicted TE event rates by generation, treatment, and outcome
   - Faceted by transition (F0_F1, F1_F3)
@@ -58,10 +54,9 @@ This directory contains the complete analysis of transposable element (TE) dynam
   - Useful for TE family-level patterns
   
 
-
 ---
 
-### 4. **Code & Reproducibility** (Strongly Recommended)
+### 4. **Code & Reproducibility** 
 - **`TE_pedigree.R`** – Complete R script
   - Model fitting for all candidate models
   - AIC comparison and model selection
