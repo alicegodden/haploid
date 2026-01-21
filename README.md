@@ -48,6 +48,13 @@ Located in `python/`
 ✔ Clear directory structure for fast navigation
 
 ---
+## 🧫 Genomic Data Availability  
+Genomic sequencing data for this project will be publicly available through the **European Nucleotide Archive (ENA)** under accession:  
+**_To be added once assigned_**
+
+Once released, raw reads and associated metadata will be accessible for download and reuse.
+
+---
 
 ## 📚 Cite This Work  
 Please cite the preprint/publication when available:  
