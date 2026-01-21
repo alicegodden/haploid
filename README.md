@@ -62,6 +62,5 @@ If you'd like to contribute to documentation, code improvements, or workflow exp
 ---
 
 ## 🐠 Acknowledgements  
-Thanks to all collaborators, lab members, and zebrafish who made this study possible.  
-Happy sequencing! ✨  
-``
+Thanks to all collaborators, lab members, and zebrafish who made this study possible.   ✨  
+
