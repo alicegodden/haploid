@@ -1,7 +1,7 @@
 # Haploid
 Haploid selection project
 
-# R notebook
+# R scripts
 
 R markdown - Haploid analyses.Rmd
 
