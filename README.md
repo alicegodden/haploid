@@ -6,8 +6,6 @@
   <img src="https://img.shields.io/badge/R-4.3.0-blue?logo=r" />
   <img src="https://img.shields.io/badge/Python-3.10-green?logo=python" />
   <img src="https://img.shields.io/badge/License-MIT-yellow.svg" />
- e%20Analysis-purple
-  https://img.shields.io/badge/Genome-Zebrafish-ff69b4
 </p>
 
 ---
