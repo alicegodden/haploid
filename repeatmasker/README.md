@@ -1,6 +1,6 @@
 
 # 🧬 RepeatMasker Pipeline for De Novo Assemblies
-
+# Not used in the paper but retained here for others
 This repository documents a full workflow for processing Illumina paired-end reads into de novo assemblies, annotating repetitive elements with RepeatMasker, computing divergence summaries, and converting `.divsum` files into clean CSVs.
 
 ---
