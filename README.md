@@ -62,12 +62,6 @@ Please cite the preprint/publication when available:
 
 ---
 
-## 🤝 Contributing  
-Issues and pull requests are welcome!  
-If you'd like to contribute to documentation, code improvements, or workflow expansion, feel free to open an issue.
-
----
-
 ## 🐠 Acknowledgements  
 Thanks to all collaborators, lab members, and zebrafish who made this study possible.   ✨  
 
