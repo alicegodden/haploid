@@ -1,3 +1,34 @@
+# Title:
+# Author:
+
+# first must window- 
+/gpfs/home/nfv16zpu/beetle/retroseq/Tcas5.2_TE.bed
+
+
+bedtools window -b  /gpfs/home/nfv16zpu/tes_aug22/PKG-UOE.AG.ENQ-5178.A.01_24_LITE_R0893_S0001-S0024/tegff3/transposon_fasta_files/beds/GRCz11_tes_combined_sorted.bed -a F1LATmerged.vcf -v -w 100 -header >> F1LATmerged_win100.vcf
+
+# Make sure the output directory exists
+mkdir -p window
+
+# Loop over all .vcf files in the current directory
+for vcf in *.vcf; do
+    # Get the base name without .vcf
+    base=$(basename "$vcf" .vcf)
+
+    # Run bedtools window with your parameters
+    bedtools window \
+        -b /gpfs/home/nfv16zpu/tes_aug22/PKG-UOE.AG.ENQ-5178.A.01_24_LITE_R0893_S0001-S0024/tegff3/transposon_fasta_files/beds/GRCz11_tes_combined_sorted.bed \
+        -a "$vcf" \
+        -v \
+        -w 100 \
+        -header \
+        > "window/${base}_win100.vcf"
+
+    echo "Processed: $vcf → window/${base}_win100.vcf"
+done
+
+
+
 def filter_vcf(input_vcf, output_vcf):
     with open(input_vcf, 'r') as infile, open(output_vcf, 'w') as outfile:
         header_lines = []
