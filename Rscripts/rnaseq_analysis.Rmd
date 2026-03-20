@@ -1,15 +1,8 @@
 ---
 title: "RNA_seq_analysis - Brain/Testes LAT/SAT F1/F3"
-author: "Sara Irish"
+author: "Dr. Alice Godden & Dr. Sara Irish"
 date: "`r Sys.Date()`"
 output: html_document
----
-
----
-title: "RNA, sRNA and TE differential expression analyses in Zebrafish- DR. Alice Godden"
-output: html_notebook
-editor_options: 
-  chunk_output_type: console
 ---
 
 
@@ -64,9 +57,11 @@ Testes
 #######################
 
 Read in your raw counts data
+setwd("~/Desktop/Projects/Haploidselectionproject/rnaseq_sara_alice/teste")
 ```{r}
 #use for rRNA seq and sub in the right file names ()
-countData_testes <- read.csv('data/salmon.merged.gene_counts_teste.csv')
+countData_testes <- read.csv('salmon.merged.gene_counts_teste.csv')
+
 head(countData_testes)
 
 ```
@@ -95,8 +90,9 @@ head(df_testes)
 
 Read in the metadata information on your samples. Note that
 the samples need to be in the same order in this sheet, as they do in your countData (raw counts) file.
+setwd("~/Desktop/Projects/Haploidselectionproject/rnaseq_sara_alice/teste")
 ```{r}
-meta_testes <- read.csv('data/sample_manifest_teste.csv')
+meta_testes <- read.csv('sample_manifest_teste.csv')
 head(meta_testes)
 
 
@@ -127,8 +123,8 @@ all(colnames(df_testes) %in% rownames(meta_testes))
 
 #to ensure they are in same order
 all(colnames(df_testes) == rownames(meta_testes))
-# if true then this is correct
-
+# if true then this is correct- if not run below and re run the above line- should be TRUE now
+meta_testes <- meta_testes[colnames(df_testes), ]
 ```
 
 Making the DESeq (dds) object, if you have one factor, eg treatment v control. If your raw count data is whole integers remove the round command on the first line.
@@ -162,7 +158,7 @@ all(colnames(df_testes_f1) %in% rownames(f1_testes_colData))
 #to ensure they are in same order
 all(colnames(df_testes_f1) == rownames(f1_testes_colData))
 # if true then this is correct
-
+f1_testes_colData <- f1_testes_colData[colnames(df_testes_f1), ]
 
 #making sure the row names in colData match column names in df (your countdata)
 all(colnames(df_testes_f3) %in% rownames(f3_testes_colData))
@@ -171,6 +167,7 @@ all(colnames(df_testes_f3) %in% rownames(f3_testes_colData))
 #to ensure they are in same order
 all(colnames(df_testes_f3) == rownames(f3_testes_colData))
 # if true then this is correct
+f3_testes_colData <- f3_testes_colData[colnames(df_testes_f3), ]
 
 ###### F1
 
@@ -219,7 +216,7 @@ keep <- rowSums(counts(dds_testes_gen)) >= 10
 dds_testes_gen <- dds_testes_gen [keep,]
 dds_testes_gen
 
-keep <- rowSums(counts(dds_testes_f1)) >= 10
+keep <- rowSums(counts(dds_testes_f1 )) >= 10
 dds_testes_f1 <- dds_testes_f1 [keep,]
 dds_testes_f1
 
@@ -308,7 +305,7 @@ summary(res0.05_testes_f1)
 #to get normalised counts
 normalized_counts_testes_f1 <- counts(dds_testes_f1, normalized = TRUE)
 write.csv(normalized_counts_testes_f1, file="telescope_normalised_counts_testes_f1.csv")
-write.csv(res_testes_f1, file="telescope_LOG_FC_DESEQ2_treatment_testes_F1_rnaseq_results.csv")
+write.csv(res_testes_f1, file="LOG_FC_DESEQ2_treatment_testes_F1_rnaseq_results.csv")
 
 
 ####################
@@ -324,7 +321,7 @@ summary(res0.05_testes_f3)
 #to get normalised counts
 normalized_counts_testes_f3 <- counts(dds_testes_f3, normalized = TRUE)
 write.csv(normalized_counts_testes_f3, file="telescope_normalised_counts_testes_f3.csv")
-write.csv(res_testes_f3, file="telescope_LOG_FC_DESEQ2_treatment_testes_F3_rnaseq_results.csv")
+write.csv(res_testes_f3, file="LOG_FC_DESEQ2_treatment_testes_F3_rnaseq_results.csv")
 
 
 ```
@@ -358,7 +355,7 @@ percentVar_testes <- round(100 * attr(pcaData_testes_f1, "percentVar"))
   geom_point(size=4, alpha = 0.2) +
   scale_color_viridis_d(option = 'mako', begin = 0.3, end = 0.7) +
   scale_shape_manual(values=seq(0, 15)) +
-  geom_text(aes(label = name), hjust = 0.75, vjust = 0.5) +
+  #geom_text(aes(label = name), hjust = 0.75, vjust = 0.5) +
   stat_ellipse(aes(group = treatment), type = "norm", level = 0.95) +
   xlab(paste0("PC1: ", percentVar_testes[1], "% variance")) +
   ylab(paste0("PC2: ", percentVar_testes[2], "% variance")) +
@@ -374,7 +371,7 @@ percentVar_testes <- round(100 * attr(pcaData_testes_f1, "percentVar"))
         axis.ticks = element_line()) +   # Add tick marks 
         theme(plot.title = element_text(face = "bold", hjust = 0.5)) # make title bold
   p_testes_f1 + ggtitle("F1: Testes LAT vs SAT Sperm PCA")
-
+ 
 ggsave('F1_testes_pca.png', height = 5, width = 7)
 
   
@@ -395,7 +392,7 @@ percentVar_testes <- round(100 * attr(pcaData_testes_f3, "percentVar"))
   geom_point(size=4, alpha = 0.2) +
   scale_color_viridis_d(option = 'mako', begin = 0.3, end = 0.7) +
   scale_shape_manual(values=seq(0, 15)) +
-  geom_text(aes(label = name), hjust = 0.75, vjust = 0.5) +
+  #geom_text(aes(label = name), hjust = 0.75, vjust = 0.5) +
   stat_ellipse(aes(group = treatment), type = "norm", level = 0.95) +
   xlab(paste0("PC1: ", percentVar_testes[1], "% variance")) +
   ylab(paste0("PC2: ", percentVar_testes[2], "% variance")) +
@@ -423,13 +420,13 @@ Making an Enhanced volcano plot
 ```{r}
 
 # assign the results file name to a variable
-deseq_results_file_testes <- 'telescope_LOG_FC_DESEQ2_treatment_generation_testes_rnaseq_results.csv'
-deseq_results_file_testes_f1 <- 'telescope_LOG_FC_DESEQ2_treatment_testes_F1_rnaseq_results.csv'
-deseq_results_file_testes_f3 <- 'telescope_LOG_FC_DESEQ2_treatment_testes_F3_rnaseq_results.csv'
+deseq_results_file_testes <- 'LOG_FC_DESEQ2_treatment_generation_testes_rnaseq_results.csv'
+deseq_results_file_testes_f1 <- 'LOG_FC_DESEQ2_treatment_testes_F1_rnaseq_results.csv'
+deseq_results_file_testes_f3 <- 'LOG_FC_DESEQ2_treatment_testes_F3_rnaseq_results.csv'
 # load data
-deseq_testes_results <-read_csv(deseq_results_file_testes,
-           col_types = cols(Chr = col_character(),
-                            Strand = col_character()))
+#deseq_testes_results <-read_csv(deseq_results_file_testes,
+           #col_types = cols(Chr = col_character(),
+            #                Strand = col_character()))
 
 deseq_results_testes_f1 <-read_csv(deseq_results_file_testes_f1,
            col_types = cols(Chr = col_character(),
@@ -439,15 +436,15 @@ deseq_results_testes_f3 <-read_csv(deseq_results_file_testes_f3,
            col_types = cols(Chr = col_character(),
                             Strand = col_character()))
 
-head(deseq_testes_results)
-glimpse(deseq_testes_results)
+head(deseq_results_testes_f3)
+glimpse(deseq_results_testes_f3)
 
-colnames(deseq_testes_results)[1] <- 'gene'
+#colnames(deseq_testes_results)[1] <- 'gene'
 colnames(deseq_results_testes_f1)[1] <- 'gene'
 colnames(deseq_results_testes_f3)[1] <- 'gene'
 
 head(deseq_results_testes_f1)
-
+head(deseq_results_testes_f3)
 
 
 ###################
@@ -482,10 +479,10 @@ EnhancedVolcano(
 ggsave('enh_vol_testes_F1.png', height = 5, width = 7)
 
 #to add the top 10 most sig de genes by p calue
-genes_to_label <- deseq_results_f3 %>%
+genes_to_label <- deseq_results_testes_f3 %>%
   arrange(padj) %>%#change log2fc to padj for by sig p value
   pull(gene) %>%
-  head (30)
+  head (10)
 
 
 EnhancedVolcano(
@@ -496,6 +493,7 @@ EnhancedVolcano(
   col = mako(6), # Use Viridis color palette with 4 colors
   pCutoff = 50e-03,
   FCcutoff = log2(3.0),
+    selectLab = genes_to_label,   # 👈 THIS is the key line
   ylim = c(0, 4),
   xlim = c(-6, 6),
   min.segment.length = 0.1,
@@ -517,58 +515,56 @@ ggsave('enh_vol_testes_F3.png', height = 5, width = 7)
 
 GO terms
 ```{r}
-
-
 library(clusterProfiler)
 library(org.Dr.eg.db)   # zebrafish annotation
 library(dplyr)
 library(ggplot2)
 
-
 ########### F1 first
 
+# 🔧 Clean ENSEMBL IDs (remove version numbers if present)
+rownames(deseq_results_testes_f1) <- sub("\\..*", "", rownames(deseq_results_testes_f1))
 
+# ✅ Get significant genes (USE ROWNAMES, NOT pull)
 sig_genes <- deseq_results_testes_f1 %>%
-  na.omit() %>%
-  filter(padj < 0.05) %>%
-  pull(gene)
+  filter(!is.na(padj), padj < 1, log2FoldChange > 0) %>%
+  pull(...1)  # ✅ Use the gene column, not rownames
 
-length(sig_genes)
-
+# ✅ Convert to ENTREZ IDs
 gene_df <- bitr(
   sig_genes,
-  fromType = "ENSEMBL",
+  fromType = "ENSEMBL",  # OR SYMBOL / ENTREZID depending on step 3
   toType = "ENTREZID",
   OrgDb = org.Dr.eg.db
 )
 
 
-gene_df <- gene_df[!duplicated(gene_df$ENSEMBL), ]
-
-entrez_genes <- gene_df$ENTREZID
-
-
+universe_genes <- bitr(
+  deseq_results_testes_f1$...1,  # the column with all genes
+  fromType = "ENSEMBL",           # match above
+  toType = "ENTREZID",
+  OrgDb = org.Dr.eg.db
+) %>% 
+  pull(ENTREZID) %>% 
+  unique()
 
 ego <- enrichGO(
-  gene          = entrez_genes,
-  OrgDb         = org.Dr.eg.db,
-  keyType       = "ENTREZID",
-  ont           = "BP",
+  gene = gene_df$ENTREZID,
+  OrgDb = org.Dr.eg.db,
+  keyType = "ENTREZID",
+  ont = "BP",
   pAdjustMethod = "BH",
-  pvalueCutoff  = 0.05,
-  qvalueCutoff  = 0.05,
-  readable      = TRUE
+  pvalueCutoff = 0.05,
+  qvalueCutoff = 0.05,
+  readable = TRUE,
+  universe = universe_genes
 )
-
-
-dotplot(ego, showCategory = 15)
-
 
 go_plot_testes_f1 <- dotplot(ego, showCategory = 15) +
   ggtitle("F1 Testes: GO Biological Process Enrichment") +
-  scale_fill_viridis_c(option = 'mako')+
+  scale_color_viridis_c(option = "mako") +
   theme_bw() +
-  labs(x = 'Proportion of input genes')+
+  labs(x = 'Proportion of input genes') +
   theme(
     axis.text.y = element_text(size = 10),
     plot.title = element_text(hjust = 0.5, face = "bold")
@@ -576,153 +572,61 @@ go_plot_testes_f1 <- dotplot(ego, showCategory = 15) +
 
 go_plot_testes_f1
 
+# ✅ Save
 ggsave(plot = go_plot_testes_f1, 'F1_testes_go.png', height = 5, width = 7)
 
 
-#upregulated
-up_genes <- deseq_results_testes_f1 %>%
-  na.omit() %>%
-  filter(padj < 0.05, log2FoldChange > 0) %>%
-  pull(gene)
+## for f3 testes
+library(clusterProfiler)
+library(org.Dr.eg.db)   # zebrafish annotation
+library(dplyr)
+library(ggplot2)
 
-length(up_genes)
+########### F1 first
 
-up_df <- bitr(
-  up_genes,
-  fromType = "ENSEMBL",
-  toType = "ENTREZID",
-  OrgDb = org.Dr.eg.db
-)
+# 🔧 Clean ENSEMBL IDs (remove version numbers if present)
+rownames(deseq_results_testes_f3) <- sub("\\..*", "", rownames(deseq_results_testes_f3))
 
-nrow(up_df)
-
-up_df <- up_df[!duplicated(up_df$ENSEMBL), ]
-up_entrez <- up_df$ENTREZID
-
-length(up_entrez)
-
-
-ego_up <- enrichGO(
-  gene          = up_entrez,
-  OrgDb         = org.Dr.eg.db,
-  keyType       = "ENTREZID",
-  ont           = "BP",
-  pAdjustMethod = "BH",
-  pvalueCutoff  = 0.05,
-  qvalueCutoff  = 0.05,
-  readable      = TRUE
-)
-
-head(ego_up)
-nrow(as.data.frame(ego_up))  #no significantly upregulated genes within threshold
-
-dotplot(ego_up, showCategory = 15) +
-    scale_fill_viridis_c(option = 'mako')+
-  ggtitle("Upregulated genes: GO Biological Process") +
-  labs(x = 'Proportion of input genes')+
-  theme_bw() #cam't plot - no sig upreg genes
-
-#confirm
-if (nrow(as.data.frame(ego_up)) > 0) {
-  dotplot(ego_up, showCategory = 15) +
-    ggtitle("Upregulated genes: GO Biological Process") +
-    labs(x = 'Proportion of input genes')+
-    theme_bw()
-} else {
-  print("No significant GO terms found for upregulated genes.")
-}
-
-
-#downregulated genes
-
-down_genes <- deseq_results_testes_f1 %>%
-  na.omit() %>%
-  filter(padj < 0.05, log2FoldChange < 0) %>%
-  pull(gene)
-
-down_df <- bitr(
-  down_genes,
-  fromType = "ENSEMBL",
-  toType = "ENTREZID",
-  OrgDb = org.Dr.eg.db
-)
-
-down_df <- down_df[!duplicated(down_df$ENSEMBL), ]
-down_entrez <- down_df$ENTREZID
-
-ego_down <- enrichGO(
-  gene          = down_entrez,
-  OrgDb         = org.Dr.eg.db,
-  keyType       = "ENTREZID",
-  ont           = "BP",
-  pAdjustMethod = "BH",
-  pvalueCutoff  = 0.05,
-  qvalueCutoff  = 0.05,
-  readable      = TRUE
-)
-
-dotplot(ego_down, showCategory = 15) +
-  ggtitle("Downregulated genes: GO Biological Process") +
-  labs(x = 'Proportion of input genes')+
-  scale_fill_viridis_c(option = 'mako')+
-  theme_bw()
-
-if (nrow(as.data.frame(ego_down)) > 0) {
-  dotplot(ego_down, showCategory = 15) +
-    ggtitle("Downregulated genes: GO Biological Process") +
-    labs(x = 'Proportion of input genes')+
-    scale_fill_viridis_c(option = 'mako')+
-    theme_bw()
-} else {
-  print("No significant GO terms found for downregulated genes.")
-}
-
-
-
-########################
-#F3   ---- no significant GO terms to show
-
+# ✅ Get significant genes (USE ROWNAMES, NOT pull)
 sig_genes <- deseq_results_testes_f3 %>%
-  na.omit() %>%
-  filter(padj < 0.05) %>%
-  pull(gene)
+  filter(!is.na(padj), padj < 1, log2FoldChange > 0) %>%
+  pull(...1)  # ✅ Use the gene column, not rownames
 
-length(sig_genes)#only 50 - probably not going to show anything in a plot
-
+# ✅ Convert to ENTREZ IDs
 gene_df <- bitr(
   sig_genes,
-  fromType = "ENSEMBL",
+  fromType = "ENSEMBL",  # OR SYMBOL / ENTREZID depending on step 3
   toType = "ENTREZID",
   OrgDb = org.Dr.eg.db
 )
 
 
-gene_df <- gene_df[!duplicated(gene_df$ENSEMBL), ]
-
-entrez_genes <- gene_df$ENTREZID
-
-
+universe_genes <- bitr(
+  deseq_results_testes_f3$...1,  # the column with all genes
+  fromType = "ENSEMBL",           # match above
+  toType = "ENTREZID",
+  OrgDb = org.Dr.eg.db
+) %>% 
+  pull(ENTREZID) %>% 
+  unique()
 
 ego <- enrichGO(
-  gene          = entrez_genes,
-  OrgDb         = org.Dr.eg.db,
-  keyType       = "ENTREZID",
-  ont           = "BP",
+  gene = gene_df$ENTREZID,
+  OrgDb = org.Dr.eg.db,
+  keyType = "ENTREZID",
+  ont = "BP",
   pAdjustMethod = "BH",
-  pvalueCutoff  = 0.05,
-  qvalueCutoff  = 0.05,
-  readable      = TRUE
+  pvalueCutoff = 0.05,
+  qvalueCutoff = 0.05,
+  readable = TRUE,
+  universe = universe_genes
 )
-
-
-dotplot(ego, showCategory = 15)
-
 
 go_plot_testes_f3 <- dotplot(ego, showCategory = 15) +
   ggtitle("F3 Testes: GO Biological Process Enrichment") +
-  scale_fill_viridis_c(option = 'mako')+
-  labs(x = 'Proportion of input genes')+
+  scale_color_viridis_c(option = "mako") +
   theme_bw() +
+  labs(x = 'Proportion of input genes') +
   theme(
     axis.text.y = element_text(size = 10),
     plot.title = element_text(hjust = 0.5, face = "bold")
@@ -730,24 +634,26 @@ go_plot_testes_f3 <- dotplot(ego, showCategory = 15) +
 
 go_plot_testes_f3
 
-#ggsave(plot = go_plot_testes_f3, 'F3_testes_testes_go.png', height = 7, width = 7)
+# ✅ Save
+ggsave(plot = go_plot_testes_f3, 'F3_testes_go.png', height = 5, width = 7)
+
+
+
 
 
 ```
 
-
-
-
-######################################
-BRAINS
-######################################
+####BRAIN
 
 Read in your raw counts data
+setwd("~/Desktop/Projects/Haploidselectionproject/rnaseq_sara_alice/brain")
 ```{r}
 #use for rRNA seq and sub in the right file names ()
+countdata_brain <- read.csv('salmon.merged.gene_counts_brain.csv')
 
-countdata_brain <- read.csv('data/salmon.merged.gene_counts_brain.csv')
 head(countdata_brain)
+
+```
 
 countdata_brain <- countdata_brain %>%
   select(-c('LLL20.03B','LLL20.04B'))
@@ -772,7 +678,7 @@ mode(df_brain) # tells you type of df you have
 Read in the metadata information on your samples. Note that
 the samples need to be in the same order in this sheet, as they do in your countdata_brain (raw counts) file.
 ```{r}
-meta_brain <- read.csv('data/sample_manifest_brain.csv')
+meta_brain <- read.csv('sample_manifest_brain.csv')
 head(meta_brain)
 
 
@@ -789,7 +695,7 @@ head(meta_brain)
 #1 extra sample in manifest not included in countdata_brain
 meta_brain <- meta_brain %>%
   dplyr::filter(sample != 'LLL20.05B')
-  
+
 #1 extra sample in manifest not included in countdata_brain
 colData_brain <- colData_brain[rownames(colData_brain) != "LLL20.05B", ]
 
@@ -812,7 +718,8 @@ all(colnames(df_brain) %in% rownames(meta_brain))
 #to ensure they are in same order
 all(colnames(df_brain) == rownames(meta_brain))
 # if true then this is correct
-
+meta_brain <- meta_brain[colnames(df_brain), ]
+#rerun above line to see if true
 ```
 
 Making the DESeq (dds) object, if you have one factor, eg treatment v control. If your raw count data is whole integers remove the round command on the first line.
@@ -845,7 +752,7 @@ all(colnames(df_brain_f1) %in% rownames(f1_brain_colData))
 #to ensure they are in same order
 all(colnames(df_brain_f1) == rownames(f1_brain_colData))
 # if true then this is correct
-
+f1_brain_colData <- f1_brain_colData[colnames(df_brain_f1), ]
 
 #making sure the row names in colData match column names in df (your countdata)
 all(colnames(df_brain_f3) %in% rownames(f3_brain_colData))
@@ -854,21 +761,27 @@ all(colnames(df_brain_f3) %in% rownames(f3_brain_colData))
 #to ensure they are in same order
 all(colnames(df_brain_f3) == rownames(f3_brain_colData))
 # if true then this is correct
+f3_brain_colData <- f3_brain_colData[colnames(df_brain_f3), ]
+
+
+
+
+
 
 ###### F1
 dds_brain_f1 <- DESeqDataSetFromMatrix(countData=round (df_brain_f1),
-                             colData = f1_brain_colData,
-                             design = ~ treatment) 
+                                       colData = f1_brain_colData,
+                                       design = ~ treatment) 
 
 ######F3
 dds_brain_f3 <- DESeqDataSetFromMatrix(countData=round (df_brain_f3),
-                             colData = f3_brain_colData,
-                             design = ~ treatment) 
+                                       colData = f3_brain_colData,
+                                       design = ~ treatment) 
 
 #treatment only
-dds_brain_gen <- DESeqDataSetFromMatrix(countData=round (df_brain),
-                             colData = colData_brain,
-                             design = ~ treatment) 
+#dds_brain_gen <- DESeqDataSetFromMatrix(countData=round (df_brain),
+                                    #    colData = colData_brain,
+                                      #  design = ~ treatment) 
 
 
 ```
@@ -877,7 +790,7 @@ dds_brain_gen <- DESeqDataSetFromMatrix(countData=round (df_brain),
 Run DEseq
 ```{r}
 #Run DEseq.
-dds_brain_gen <- DESeq(dds_brain_gen)
+#dds_brain_gen <- DESeq(dds_brain_gen)
 dds_brain_f1 <- DESeq(dds_brain_f1)
 dds_brain_f3 <- DESeq(dds_brain_f3)
 ```
@@ -948,7 +861,7 @@ res_brain_f3 <- results(dds_brain_f3)
 View results, a summary, significant results only and save the LFC results in a .csv file.
 ```{r}
 #Explore results
-  summary(res_brain_gen)
+summary(res_brain_gen)
 
 
 res0.05_brain_gen <- results(dds_brain_gen, alpha =0.05)
@@ -970,7 +883,7 @@ write.csv(res_brain_gen, file="telescope_LOG_FC_DESEQ2_treatment_generation_brai
 ##############
 
 #Explore results
-  summary(res_brain_f1)
+summary(res_brain_f1)
 
 
 res0.05_brain_f1 <- results(dds_brain_f1, alpha =0.05)
@@ -979,23 +892,23 @@ summary(res0.05_brain_f1)
 
 #to get normalised counts
 normalized_counts_brain_f1 <- counts(dds_brain_f1, normalized = TRUE)
-write.csv(normalized_counts_brain_f1, file="telescope_normalised_counts_brain_f1.csv")
-write.csv(res_brain_f1, file="telescope_LOG_FC_DESEQ2_treatment_brain_F1_rnaseq_results.csv")
+write.csv(normalized_counts_brain_f1, file="normalised_counts_brain_f1.csv")
+write.csv(res_brain_f1, file="LOG_FC_DESEQ2_treatment_brain_F1_rnaseq_results.csv")
 
 
 # F3
 ###################
 
 #Explore results
-  summary(res_brain_f3)
+summary(res_brain_f3)
 
 res0.05_brain_f3 <- results(dds_brain_f3, alpha =0.05)
 summary(res0.05_brain_f3)
 
 #to get normalised counts
 normalized_counts_brain_f3 <- counts(dds_brain_f3, normalized = TRUE)
-write.csv(normalized_counts_brain_f3, file="telescope_normalised_counts_brain_f3.csv")
-write.csv(res_brain_f3, file="telescope_LOG_FC_DESEQ2_treatment_brain_F3_rnaseq_results.csv")
+write.csv(normalized_counts_brain_f3, file="normalised_counts_brain_f3.csv")
+write.csv(res_brain_f3, file="LOG_FC_DESEQ2_treatment_brain_F3_rnaseq_results.csv")
 
 
 
@@ -1024,7 +937,7 @@ percentVar_brain <- round(100 * attr(pcaData_brain, "percentVar"))
 
 
 # pretty
-  p_brain <- ggplot(pcaData_brain, aes(PC1, PC2, color=treatment)) +
+p_brain <- ggplot(pcaData_brain, aes(PC1, PC2, color=treatment)) +
   geom_point(size=4, alpha = 0.2) +
   scale_color_viridis_d(option = 'mako', begin = 0.3, end = 0.7) +
   scale_shape_manual(values=seq(0, 15)) +
@@ -1042,26 +955,26 @@ percentVar_brain <- round(100 * attr(pcaData_brain, "percentVar"))
         #panel.grid.minor = element_blank(),
         axis.line = element_line(), # Add axis lines
         axis.ticks = element_line()) +   # Add tick marks 
-        theme(plot.title = element_text(face = "bold", hjust = 0.5)) # make title bold
-  p_brain + ggtitle("Brain: LAT vs SAT Sperm PCA")
+  theme(plot.title = element_text(face = "bold", hjust = 0.5)) # make title bold
+p_brain + ggtitle("Brain: LAT vs SAT Sperm PCA")
 
 
-  
+
 #F1 only  
 #If you have a big dataset use vst as this can be quicker
 rld_brain_f1 <- vst(dds_brain_f1, blind=FALSE)
-  
+
 plotPCA(rld_brain_f1, intgroup = "treatment", ntop = 300, returnData = TRUE)
 pcaData_brain_f1 <- plotPCA(rld_brain_f1, intgroup=c("treatment"), returnData=TRUE)
 percentVar_brain <- round(100 * attr(pcaData_brain_f1, "percentVar"))
 
 
 # pretty
-  p_brain_f1 <- ggplot(pcaData_brain_f1, aes(PC1, PC2, color=treatment)) +
+p_brain_f1 <- ggplot(pcaData_brain_f1, aes(PC1, PC2, color=treatment)) +
   geom_point(size=4, alpha = 0.2) +
   scale_color_viridis_d(option = 'mako', begin = 0.3, end = 0.7) +
   scale_shape_manual(values=seq(0, 15)) +
-  geom_text(aes(label = name), hjust = 0.75, vjust = 0.5) +
+  #geom_text(aes(label = name), hjust = 0.75, vjust = 0.5) +
   stat_ellipse(aes(group = treatment), type = "norm", level = 0.95) +
   xlab(paste0("PC1: ", percentVar_brain[1], "% variance")) +
   ylab(paste0("PC2: ", percentVar_brain[2], "% variance")) +
@@ -1075,13 +988,13 @@ percentVar_brain <- round(100 * attr(pcaData_brain_f1, "percentVar"))
         #panel.grid.minor = element_blank(),
         axis.line = element_line(), # Add axis lines
         axis.ticks = element_line()) +   # Add tick marks 
-        theme(plot.title = element_text(face = "bold", hjust = 0.5)) # make title bold
-  p_brain_f1 + ggtitle("F1: brain LAT vs SAT Sperm PCA")
+  theme(plot.title = element_text(face = "bold", hjust = 0.5)) # make title bold
+p_brain_f1 + ggtitle("F1: brain LAT vs SAT Sperm PCA")
 
 ggsave('F1_brain_pca.png', height = 5, width = 7)
 
-  
-  #F3 only  
+
+#F3 only  
 #F3 only
 nsub=nrow(dds_brain_f3)
 
@@ -1094,11 +1007,11 @@ percentVar_brain <- round(100 * attr(pcaData_brain_f3, "percentVar"))
 
 
 # pretty
-  p_brain_f3 <- ggplot(pcaData_brain_f3, aes(PC1, PC2, color=treatment)) +
+p_brain_f3 <- ggplot(pcaData_brain_f3, aes(PC1, PC2, color=treatment)) +
   geom_point(size=4, alpha = 0.2) +
   scale_color_viridis_d(option = 'mako', begin = 0.3, end = 0.7) +
   scale_shape_manual(values=seq(0, 15)) +
-  geom_text(aes(label = name), hjust = 0.75, vjust = 0.5) +
+  #geom_text(aes(label = name), hjust = 0.75, vjust = 0.5) +
   stat_ellipse(aes(group = treatment), type = "norm", level = 0.95) +
   xlab(paste0("PC1: ", percentVar_brain[1], "% variance")) +
   ylab(paste0("PC2: ", percentVar_brain[2], "% variance")) +
@@ -1112,10 +1025,10 @@ percentVar_brain <- round(100 * attr(pcaData_brain_f3, "percentVar"))
         #panel.grid.minor = element_blank(),
         axis.line = element_line(), # Add axis lines
         axis.ticks = element_line()) +   # Add tick marks 
-        theme(plot.title = element_text(face = "bold", hjust = 0.5)) # make title bold
-  p_brain_f3 + ggtitle("F3: brain LAT vs SAT Sperm PCA")
+  theme(plot.title = element_text(face = "bold", hjust = 0.5)) # make title bold
+p_brain_f3 + ggtitle("F3: brain LAT vs SAT Sperm PCA")
 
-  ggsave('F3_brain_pca.png', height = 5, width = 7)
+ggsave('F3_brain_pca.png', height = 5, width = 7)
 
 
 ```
@@ -1125,21 +1038,21 @@ Making an Enhanced volcano plot
 ```{r}
 
 # assign the results file name to a variable
-deseq_results_file <- 'telescope_LOG_FC_DESEQ2_treatment_generation_rnaseq_results.csv'
-deseq_results_file_f1 <- 'telescope_LOG_FC_DESEQ2_treatment_rnaseq_results_f1.csv'
-deseq_results_file_f3 <- 'telescope_LOG_FC_DESEQ2_treatment_rnaseq_results_f3.csv'
+#deseq_results_file <- 'telescope_LOG_FC_DESEQ2_treatment_generation_rnaseq_results.csv'
+deseq_results_file_f1 <- 'LOG_FC_DESEQ2_treatment_brain_F1_rnaseq_results.csv'
+deseq_results_file_f3 <- 'LOG_FC_DESEQ2_treatment_brain_F3_rnaseq_results.csv'
 # load data
 deseq_results <-read_csv(deseq_results_file,
-           col_types = cols(Chr = col_character(),
-                            Strand = col_character()))
+                         col_types = cols(Chr = col_character(),
+                                          Strand = col_character()))
 
 deseq_results_f1 <-read_csv(deseq_results_file_f1,
-           col_types = cols(Chr = col_character(),
-                            Strand = col_character()))
+                            col_types = cols(Chr = col_character(),
+                                             Strand = col_character()))
 
 deseq_results_f3 <-read_csv(deseq_results_file_f3,
-           col_types = cols(Chr = col_character(),
-                            Strand = col_character()))
+                            col_types = cols(Chr = col_character(),
+                                             Strand = col_character()))
 
 head(deseq_results)
 glimpse(deseq_results)
@@ -1176,7 +1089,7 @@ EnhancedVolcano(
 genes_to_label <- deseq_results_f1 %>%
   arrange(padj) %>%#change log2fc to padj for by sig p value
   pull(gene) %>%
-  head (30)
+  head (8)
 
 
 EnhancedVolcano(
@@ -1186,9 +1099,9 @@ EnhancedVolcano(
   y = 'padj', # column name of adjusted pvalue
   col = mako(6), # Use Viridis color palette with 4 colors
   pCutoff = 50e-03,
-  FCcutoff = log2(3.0),
+  FCcutoff = log2(1.5),
   ylim = c(0, 3.5),
-  xlim = c(-10, 10),
+  xlim = c(-6, 6),
   min.segment.length = 0.1,
   labFace = "bold",
   labSize = 2.5,
@@ -1201,23 +1114,28 @@ EnhancedVolcano(
 
 ggsave('enh_vol_F1.png', height = 5, width = 7)
 
+
+
+
+
 #to add the top 10 most sig de genes by p calue
 genes_to_label <- deseq_results_f3 %>%
   arrange(padj) %>%#change log2fc to padj for by sig p value
   pull(gene) %>%
-  head (30)
+  head (15)
 
 
 EnhancedVolcano(
   deseq_results_f3, # results data frame
   lab = deseq_results_f3$gene,
+  selectLab = genes_to_label,
   x = 'log2FoldChange', # column name of log2 fold change
   y = 'padj', # column name of adjusted pvalue
   col = mako(6), # Use Viridis color palette with 4 colors
   pCutoff = 50e-03,
   FCcutoff = log2(3.0),
-  ylim = c(0, 10),
-  xlim = c(-10, 10),
+  ylim = c(0, 3),
+  xlim = c(-6, 6),
   min.segment.length = 0.1,
   labFace = "bold",
   labSize = 2.5,
@@ -1231,311 +1149,160 @@ EnhancedVolcano(
 ggsave('enh_vol_F3.png', height = 5, width = 7)
 
 
-
-```
-
-
-
-GO terms
-```{r}
-
-
+#Go terms
 library(clusterProfiler)
 library(org.Dr.eg.db)   # zebrafish annotation
 library(dplyr)
 library(ggplot2)
 
-
 ########### F1 first
-sig_genes <- deseq_results_f1 %>%
-  na.omit() %>%
-  filter(padj < 0.05) %>%
-  pull(gene)
+deseq_results_file_f1 <- 'LOG_FC_DESEQ2_treatment_brain_F1_rnaseq_results.csv'
+deseq_results_file_f3 <- 'LOG_FC_DESEQ2_treatment_brain_F3_rnaseq_results.csv'
 
+deseq_results_file_f1 <-read_csv(deseq_results_file_f1,
+                                 col_types = cols(Chr = col_character(),
+                                                  Strand = col_character()))
 
+deseq_results_file_f3 <-read_csv(deseq_results_file_f3,
+                                 col_types = cols(Chr = col_character(),
+                                                  Strand = col_character()))
+# 🔧 Clean ENSEMBL IDs (remove version numbers if present)
+rownames(deseq_results_file_f1) <- sub("\\..*", "", rownames(deseq_results_file_f1))
 
+# ✅ Get significant genes (USE ROWNAMES, NOT pull)
+sig_genes <- deseq_results_file_f1 %>%
+  filter(!is.na(padj), padj < 1, log2FoldChange > 0) %>%
+  pull(gene)  # ✅ Use the gene column, not rownames
+
+# ✅ Convert to ENTREZ IDs
 gene_df <- bitr(
   sig_genes,
-  fromType = "ENSEMBL",
+  fromType = "ENSEMBL",  # OR SYMBOL / ENTREZID depending on step 3
   toType = "ENTREZID",
   OrgDb = org.Dr.eg.db
 )
 
 
-gene_df <- gene_df[!duplicated(gene_df$ENSEMBL), ]
-
-entrez_genes <- gene_df$ENTREZID
-
-
+universe_genes <- bitr(
+  deseq_results_f1$gene,  # the column with all genes
+  fromType = "ENSEMBL",           # match above
+  toType = "ENTREZID",
+  OrgDb = org.Dr.eg.db
+) %>% 
+  pull(ENTREZID) %>% 
+  unique()
 
 ego <- enrichGO(
-  gene          = entrez_genes,
-  OrgDb         = org.Dr.eg.db,
-  keyType       = "ENTREZID",
-  ont           = "BP",
+  gene = gene_df$ENTREZID,
+  OrgDb = org.Dr.eg.db,
+  keyType = "ENTREZID",
+  ont = "BP",
   pAdjustMethod = "BH",
-  pvalueCutoff  = 0.05,
-  qvalueCutoff  = 0.05,
-  readable      = TRUE
+  pvalueCutoff = 0.05,
+  qvalueCutoff = 0.05,
+  readable = TRUE,
+  universe = universe_genes
 )
 
-
-dotplot(ego, showCategory = 15)
-
-
-go_plot <- dotplot(ego, showCategory = 15) +
-  ggtitle("F1 brain: GO Biological Process Enrichment") +
-  scale_fill_viridis_c(option = 'mako')+
+go_plot_brain_f1 <- dotplot(ego, showCategory = 15) +
+  ggtitle("F1 Brain: GO Biological Process Enrichment") +
+  scale_color_viridis_c(option = "mako") +
   theme_bw() +
-  labs(x = 'Proportion of input genes')+
+  labs(x = 'Proportion of input genes') +
   theme(
     axis.text.y = element_text(size = 10),
     plot.title = element_text(hjust = 0.5, face = "bold")
   )
 
-go_plot
+go_plot_brain_f1
 
-ggsave(plot = go_plot, 'F1_brain_go.png', height = 5, width = 7)
+# ✅ Save
+ggsave(plot = go_plot_brain_f1, 'F1_brain_go.png', height = 5, width = 7)
 
 
+## for f3 testes/brain change organ namelibrary(clusterProfiler)
+library(org.Dr.eg.db)   # zebrafish annotation
+library(dplyr)
+library(ggplot2)
+library(readr)
 
-up_genes <- deseq_results_f1 %>%
-  na.omit() %>%
-  filter(padj < 0.05, log2FoldChange > 0) %>%
-  pull(gene)
+########### Load files ###########
+deseq_results_file_f1 <- 'LOG_FC_DESEQ2_treatment_brain_F1_rnaseq_results.csv'
+deseq_results_file_f3 <- 'LOG_FC_DESEQ2_treatment_brain_F3_rnaseq_results.csv'
 
-up_df <- bitr(
-  up_genes,
-  fromType = "ENSEMBL",
-  toType = "ENTREZID",
-  OrgDb = org.Dr.eg.db
+deseq_results_f1 <- read_csv(
+  deseq_results_file_f1,
+  col_types = cols(
+    Chr = col_character(),
+    Strand = col_character()
+  )
 )
 
-up_df <- up_df[!duplicated(up_df$ENSEMBL), ]
-up_entrez <- up_df$ENTREZID
-
-ego_up <- enrichGO(
-  gene          = up_entrez,
-  OrgDb         = org.Dr.eg.db,
-  keyType       = "ENTREZID",
-  ont           = "BP",
-  pAdjustMethod = "BH",
-  pvalueCutoff  = 0.05,
-  qvalueCutoff  = 0.05,
-  readable      = TRUE
+deseq_results_f3 <- read_csv(
+  deseq_results_file_f3,
+  col_types = cols(
+    Chr = col_character(),
+    Strand = col_character()
+  )
 )
 
-head(ego_up)
+########### Clean ENSEMBL IDs ###########
+deseq_results_f3$...1 <- sub("\\..*", "", deseq_results_f3$...1)
 
-dotplot(ego_up, showCategory = 15) +
-    scale_fill_viridis_c(option = 'mako')+
-  ggtitle("Upregulated genes: GO Biological Process") +
-  theme_bw()
+########### Get significant genes ###########
+sig_genes_f3 <- deseq_results_f3 %>%
+  filter(!is.na(padj), padj < 0.05, log2FoldChange > 0) %>%
+  pull(...1)
 
-
-
-down_genes <- deseq_results_f1 %>%
-  na.omit() %>%
-  filter(padj < 0.05, log2FoldChange < 0) %>%
-  pull(gene)
-
-down_df <- bitr(
-  down_genes,
-  fromType = "ENSEMBL",
-  toType = "ENTREZID",
-  OrgDb = org.Dr.eg.db
-)
-
-down_df <- down_df[!duplicated(down_df$ENSEMBL), ]
-down_entrez <- down_df$ENTREZID
-
-ego_down <- enrichGO(
-  gene          = down_entrez,
-  OrgDb         = org.Dr.eg.db,
-  keyType       = "ENTREZID",
-  ont           = "BP",
-  pAdjustMethod = "BH",
-  pvalueCutoff  = 0.05,
-  qvalueCutoff  = 0.05,
-  readable      = TRUE
-)
-
-head(ego_down)
-
-dotplot(ego_down, showCategory = 15) +
-  ggtitle("Downregulated genes: GO Biological Process") +
-  theme_bw()
-
-if (nrow(as.data.frame(ego_down)) > 0) {
-  dotplot(ego_down, showCategory = 15) +
-    ggtitle("Downregulated genes: GO Biological Process") +
-    theme_bw()
-} else {
-  print("No significant GO terms found for downregulated genes.")
-}
-
-
-
-
-########################
-#F3
-
-sig_genes <- deseq_results_f3 %>%
-  na.omit() %>%
-  filter(padj < 0.05) %>%
-  pull(gene)
-
-
-
+########### Convert to ENTREZ ###########
 gene_df <- bitr(
-  sig_genes,
+  sig_genes_f3,
   fromType = "ENSEMBL",
   toType = "ENTREZID",
   OrgDb = org.Dr.eg.db
 )
 
+########### Universe background ###########
+universe_genes <- bitr(
+  deseq_results_f3$...1,
+  fromType = "ENSEMBL",
+  toType = "ENTREZID",
+  OrgDb = org.Dr.eg.db
+) %>%
+  pull(ENTREZID) %>%
+  unique()
 
-gene_df <- gene_df[!duplicated(gene_df$ENSEMBL), ]
-
-entrez_genes <- gene_df$ENTREZID
-
-
-
+########### GO enrichment ###########
 ego <- enrichGO(
-  gene          = entrez_genes,
-  OrgDb         = org.Dr.eg.db,
-  keyType       = "ENTREZID",
-  ont           = "BP",
+  gene = gene_df$ENTREZID,
+  OrgDb = org.Dr.eg.db,
+  keyType = "ENTREZID",
+  ont = "BP",
   pAdjustMethod = "BH",
-  pvalueCutoff  = 0.05,
-  qvalueCutoff  = 0.05,
-  readable      = TRUE
+  pvalueCutoff = 0.05,
+  qvalueCutoff = 0.05,
+  readable = TRUE,
+  universe = universe_genes
 )
 
-
-dotplot(ego, showCategory = 15)
-
-
-go_plot_f3 <- dotplot(ego, showCategory = 15) +
-  ggtitle("F3 brain: GO Biological Process Enrichment") +
-  scale_fill_viridis_c(option = 'mako')+
+########### Plot ###########
+go_plot_brain_f3 <- dotplot(ego, showCategory = 15) +
+  ggtitle("F3 Brain: GO Biological Process Enrichment") +
+  scale_color_viridis_c(option = "mako") +
   theme_bw() +
-  labs(x = 'Proportion of input genes')+
+  labs(x = "Proportion of input genes") +
   theme(
     axis.text.y = element_text(size = 10),
     plot.title = element_text(hjust = 0.5, face = "bold")
   )
 
-go_plot_f3
+go_plot_brain_f3
 
-ggsave(plot = go_plot_f3, 'F3_brain_go.png', height = 7, width = 7)
+########### Save ###########
+ggsave("F3_brain_go.png", plot = go_plot_brain_f3, height = 5, width = 7)
 
-
-
-
-up_genes <- deseq_results_f3 %>%
-  na.omit() %>%
-  filter(padj < 0.05, log2FoldChange > 0) %>%
-  pull(gene)
-
-up_df <- bitr(
-  up_genes,
-  fromType = "ENSEMBL",
-  toType = "ENTREZID",
-  OrgDb = org.Dr.eg.db
-)
-
-up_df <- up_df[!duplicated(up_df$ENSEMBL), ]
-up_entrez <- up_df$ENTREZID
-
-ego_up <- enrichGO(
-  gene          = up_entrez,
-  OrgDb         = org.Dr.eg.db,
-  keyType       = "ENTREZID",
-  ont           = "BP",
-  pAdjustMethod = "BH",
-  pvalueCutoff  = 0.05,
-  qvalueCutoff  = 0.05,
-  readable      = TRUE
-)
-
-head(ego_up)
-
-dotplot(ego_up, showCategory = 15) +
-    scale_fill_viridis_c(option = 'mako')+
-  ggtitle("Upregulated genes: GO Biological Process") +
-  theme_bw()
-
-
-
-down_genes <- deseq_results_f3 %>%
-  na.omit() %>%
-  filter(padj < 0.05, log2FoldChange < 0) %>%
-  pull(gene)
-
-down_df <- bitr(
-  down_genes,
-  fromType = "ENSEMBL",
-  toType = "ENTREZID",
-  OrgDb = org.Dr.eg.db
-)
-
-down_df <- down_df[!duplicated(down_df$ENSEMBL), ]
-down_entrez <- down_df$ENTREZID
-
-ego_down <- enrichGO(
-  gene          = down_entrez,
-  OrgDb         = org.Dr.eg.db,
-  keyType       = "ENTREZID",
-  ont           = "BP",
-  pAdjustMethod = "BH",
-  pvalueCutoff  = 0.05,
-  qvalueCutoff  = 0.05,
-  readable      = TRUE
-)
-
-head(ego_down)
-
-dotplot(ego_down, showCategory = 15) +
-  ggtitle("Downregulated genes: GO Biological Process") +
-  theme_bw()
-
-if (nrow(as.data.frame(ego_down)) > 0) {
-  dotplot(ego_down, showCategory = 15) +
-    ggtitle("Downregulated genes: GO Biological Process") +
-    scale_fill_viridis_c(option = 'mako')+
-  theme_bw() +
-  labs(x = 'Proportion of input genes')
-} else {
-  print("No significant GO terms found for downregulated genes.")
-}
-
-
-```
-
-
-
-
-
-```{r}
-#Calculating normalised counts with DESeq2 normalised counts outputs
-# Read the CSV file
-data <- read.csv("male_telescope_normalised_counts.csv", header = TRUE)
-head(data)
-
-# Find and print rows containing "hAT", "TDR", and "DNA"
-filtered_data <- data[grep("Tc1|RC|Mariner", data$X, ignore.case = TRUE), ]
-cat("Rows with 'Tc1', 'RC' or 'Mariner':\n")
-print(filtered_data)
-
-# Count and print the sum of each column (columns 2-13)
-column_sums <- colSums(filtered_data[, 2:13])
-cat("Sum of each column (columns 2-13):\n")
-print(column_sums)
-
-```
-
-Packages and detailed session information used to run this set of scripts
+ 
+#Packages and detailed session information used to run this set of scripts
 ```{r}
 sessionInfo()
 #R version 4.1.1 (2021-08-10)
