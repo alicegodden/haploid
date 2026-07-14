@@ -50,7 +50,11 @@ Located in `python/`
 ---
 ## 🧫 Genomic Data Availability  
 Genomic sequencing data for this project will be publicly available through the **European Nucleotide Archive (ENA)** under accession:  
-**_To be added once assigned_**
+PRJEB70439 (300 samples- DNA-seq samples)
+PRJEB82640 (Initial 62 DNA-seq samples)
+PRJEB97222 (RNA-seq samples)
+
+
 
 Once released, raw reads and associated metadata will be accessible for download and reuse.
 
