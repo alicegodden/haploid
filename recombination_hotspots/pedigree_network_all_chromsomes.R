@@ -51,6 +51,12 @@ node_treatment <- merge(node_treatment, sire_treatment,
 node_treatment[is.na(Treatment), Treatment := Treatment_sire]
 node_treatment[, Treatment_sire := NULL]
 
+# Dams (female founders) have no Treatment of their own (SAT/LAT is a
+# sire-only property) -- give them an explicit label instead of NA,
+# so every node color in the plot has a matching legend entry
+node_treatment[is.na(Treatment), Treatment := "Dam"]
+node_treatment[, Treatment := factor(Treatment, levels = c("SAT", "LAT", "Dam"))]
+
 ############################################################
 # 3. Crossover counts per individual per chromosome
 #    (reuse validated crossover_calls_v3_both_parents.csv if you
@@ -89,9 +95,10 @@ for (cc in chr_ids) {
   p <- ggraph(graph, layout = "tree") +
     geom_edge_diagonal(aes(color = parent_type), alpha = 0.5, width = 0.5) +
     geom_node_point(aes(shape = is_founder, fill = Treatment, size = n_crossovers), color = "black", stroke = 0.3) +
-    scale_edge_color_manual(values = c(paternal = "#2166AC", maternal = "#B2182B")) +
+    scale_edge_color_manual(values = c(paternal = "#2166AC", maternal = "#B2182B"), name = "Transmission") +
     scale_shape_manual(values = c(`TRUE` = 24, `FALSE` = 21), guide = "none") +
-    scale_size_continuous(range = c(2, 9)) +
+    scale_fill_manual(values = c(SAT = "#1B9E77", LAT = "#D95F02", Dam = "grey70"), name = "Group") +
+    scale_size_continuous(name = "Paternal\ncrossovers", range = c(2, 9)) +
     theme_graph(base_family = "sans", base_size = 16) +
     theme(plot.title = element_text(size = 18, face = "bold")) +
     labs(title = paste0("chr", cc))
@@ -103,7 +110,7 @@ library(patchwork)
 combined <- wrap_plots(plot_list, ncol = 5, guides = "collect") +
   plot_annotation(
     title = "Pedigree transmission network across all chromosomes",
-    subtitle = "Node fill = Treatment (via sire) | Node size = paternal crossover count | Triangle = founder | Edge color = paternal (blue) vs maternal (red) transmission",
+    subtitle = "Fill = Treatment group (SAT/LAT/Dam) | Size = paternal crossover count | Triangle = founder | Edge color = paternal (blue) vs maternal (red) transmission",
     theme = theme(
       plot.title = element_text(size = 22, face = "bold"),
       plot.subtitle = element_text(size = 15)
@@ -113,14 +120,13 @@ combined <- wrap_plots(plot_list, ncol = 5, guides = "collect") +
     legend.position = "bottom",
     legend.title = element_text(size = 18, face = "bold"),
     legend.text = element_text(size = 16),
-    legend.key.size = unit(1.5, "cm"),
-    legend.key.spacing.x = unit(0.8, "cm"),
-    legend.spacing.x = unit(0.5, "cm")
+    legend.key.size = unit(1.3, "cm"),
+    legend.box = "vertical"
   ) &
   guides(
-    fill = guide_legend(override.aes = list(size = 6)),
-    edge_colour = guide_legend(override.aes = list(edge_width = 2)),
-    size = guide_legend(override.aes = list(shape = 21, fill = "grey50"))
+    fill = guide_legend(nrow = 1, override.aes = list(size = 6, shape = 21)),
+    edge_colour = guide_legend(nrow = 1),
+    size = guide_legend(nrow = 1)
   )
 
 ggsave("figures/pedigree_network_all_chromosomes.pdf", combined, width = 26, height = 20, limitsize = FALSE)
