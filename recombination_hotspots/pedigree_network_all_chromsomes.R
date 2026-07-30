@@ -1,6 +1,7 @@
 # visualise all chromsomes/LGs from lepwrap3
 # stats to see if any enrichment - none found- see chr_level_full_analysis.R
 
+
 ############################################################
 # Faceted pedigree transmission network -- all chromosomes
 # Node color/size = paternal crossover count for that individual
@@ -72,6 +73,14 @@ xo_counts <- crossovers[, .(n_crossovers = .N), by = .(SAMPLE_ID, chr)]
 
 chr_ids <- sort(unique(xo_counts$chr))
 
+# compute GLOBAL size range across all chromosomes up front -- each
+# panel must use identical scale breaks/limits, or patchwork's
+# guides="collect" creates separate (seemingly duplicate) legends
+# instead of merging them into one
+global_max_xo <- max(xo_counts$n_crossovers, na.rm = TRUE)
+size_breaks <- pretty(c(0, global_max_xo), n = 4)
+size_breaks <- size_breaks[size_breaks >= 0 & size_breaks <= global_max_xo]
+
 ############################################################
 # 4. Build one graph per chromosome, combine into a faceted plot
 ############################################################
@@ -92,13 +101,26 @@ for (cc in chr_ids) {
 
   graph <- tbl_graph(nodes = nodes, edges = edges, directed = TRUE)
 
-  p <- ggraph(graph, layout = "tree") +
+  # Build the tree layout manually so we can stagger overlapping
+  # offspring by Treatment (SAT nodes nudged up, LAT nodes nudged
+  # down) -- otherwise all offspring sit on one flat row and
+  # overlapping siblings are impossible to distinguish
+  layout_df <- create_layout(graph, layout = "tree")
+
+  stagger_amount <- 0.18
+  layout_df$y[layout_df$is_founder == FALSE & layout_df$Treatment == "SAT"] <-
+    layout_df$y[layout_df$is_founder == FALSE & layout_df$Treatment == "SAT"] + stagger_amount
+  layout_df$y[layout_df$is_founder == FALSE & layout_df$Treatment == "LAT"] <-
+    layout_df$y[layout_df$is_founder == FALSE & layout_df$Treatment == "LAT"] - stagger_amount
+
+  p <- ggraph(layout_df) +
     geom_edge_diagonal(aes(color = parent_type), alpha = 0.5, width = 0.5) +
     geom_node_point(aes(shape = is_founder, fill = Treatment, size = n_crossovers), color = "black", stroke = 0.3) +
     scale_edge_color_manual(values = c(paternal = "#2166AC", maternal = "#B2182B"), name = "Transmission") +
     scale_shape_manual(values = c(`TRUE` = 24, `FALSE` = 21), guide = "none") +
     scale_fill_manual(values = c(SAT = "#1B9E77", LAT = "#D95F02", Dam = "grey70"), name = "Group") +
-    scale_size_continuous(name = "Paternal\ncrossovers", range = c(2, 9)) +
+    scale_size_continuous(name = "Crossovers", range = c(2, 9),
+                           limits = c(0, global_max_xo), breaks = size_breaks) +
     theme_graph(base_family = "sans", base_size = 16) +
     theme(plot.title = element_text(size = 18, face = "bold")) +
     labs(title = paste0("chr", cc))
@@ -110,7 +132,7 @@ library(patchwork)
 combined <- wrap_plots(plot_list, ncol = 5, guides = "collect") +
   plot_annotation(
     title = "Pedigree transmission network across all chromosomes",
-    subtitle = "Fill = Treatment group (SAT/LAT/Dam) | Size = paternal crossover count | Triangle = founder | Edge color = paternal (blue) vs maternal (red) transmission",
+    subtitle = "Fill = Treatment group (SAT/LAT/Dam) | Size = paternal crossover count (same scale across all panels) | Triangle = founder | Edge color = paternal (blue) vs maternal (red) transmission",
     theme = theme(
       plot.title = element_text(size = 22, face = "bold"),
       plot.subtitle = element_text(size = 15)
@@ -125,7 +147,7 @@ combined <- wrap_plots(plot_list, ncol = 5, guides = "collect") +
   ) &
   guides(
     fill = guide_legend(nrow = 1, override.aes = list(size = 6, shape = 21)),
-    edge_colour = guide_legend(nrow = 1),
+    edge_colour = guide_legend(nrow = 1, override.aes = list(edge_width = 3, edge_alpha = 1)),
     size = guide_legend(nrow = 1)
   )
 
