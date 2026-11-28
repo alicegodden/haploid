@@ -1,0 +1,58 @@
+#!/bin/sh
+#SBATCH --job-name=TRD_extract
+#SBATCH --array=1-20
+#SBATCH --output=TRD-%A_%a.out
+#SBATCH --error=TRD-%A_%a.err
+#SBATCH --mem=8G
+#SBATCH --cpus-per-task=2
+#SBATCH --time=1-00:00
+# ---------------------------------------------------------------------------
+# Transmission from F0 parents to F1 offspring, per family.
+# Paternal sites: sire heterozygous, dam homozygous -> which sire allele each offspring got
+# Maternal sites: dam heterozygous, sire homozygous -> negative control (eggs not selected)
+#
+# Needs pedigree_F0F1.csv (comma-separated, header line):
+#   sample,family,role,treatment
+#   F0_M12,fam12,sire,NA
+#   F0_F12,fam12,dam,NA
+#   F1S_12_01,fam12,offspring,SAT
+#   F1L_12_01,fam12,offspring,LAT
+#   ...
+# Sample names must match the VCF exactly.
+# Output: trd/<family>_paternal.tsv and trd/<family>_maternal.tsv
+# (thinned to at most 40 informative SNPs per 100 kb window, which is plenty for phasing)
+# ---------------------------------------------------------------------------
+module add bcftools
+
+VCF=SNPSonly_362merged.recode.vcf.gz
+PED=pedigree_F0F1.csv
+MAXSITES=40
+mkdir -p trd
+
+thin() {
+  awk -v max=$MAXSITES 'BEGIN{OFS="\t"} /^#/{print; next}
+       {w=$1":"int(($2-1)/100000); c[w]++; if (c[w] <= max) print}'
+}
+
+# one family per array task (20 families in pedigree_F0F1.csv)
+FAM=$(awk -F, 'NR>1{gsub(/"/,""); print $2}' $PED | sort -u | sed -n "${SLURM_ARRAY_TASK_ID}p")
+[ -z "$FAM" ] && { echo "No family for task $SLURM_ARRAY_TASK_ID"; exit 0; }
+for FAM in $FAM; do
+  SIRE=$(awk -F, -v f="$FAM" 'NR>1{gsub(/"/,"")} NR>1 && $2==f && $3=="sire"{print $1}' $PED)
+  DAM=$(awk -F, -v f="$FAM" 'NR>1{gsub(/"/,"")} NR>1 && $2==f && $3=="dam"{print $1}' $PED)
+  awk -F, -v f="$FAM" 'NR>1{gsub(/"/,"")} NR>1 && $2==f && $3=="offspring"{print $1}' $PED > trd/${FAM}_offspring.txt
+  if [ -z "$SIRE" ] || [ -z "$DAM" ]; then echo "Skipping $FAM: sire or dam missing"; continue; fi
+  # sample order: sire, dam, offspring (so GT[0] = sire, GT[1] = dam)
+  ( echo "$SIRE"; echo "$DAM"; cat trd/${FAM}_offspring.txt ) > trd/${FAM}_samples.txt
+  echo "Family $FAM: sire $SIRE, dam $DAM, $(wc -l < trd/${FAM}_offspring.txt) offspring"
+
+  bcftools view -S trd/${FAM}_samples.txt -m2 -M2 -v snps "$VCF" -Ou | \
+    bcftools view -i 'GT[0]="het" && GT[1]="hom"' -Ou | \
+    bcftools query -H -f '%CHROM\t%POS[\t%GT]\n' | thin > trd/${FAM}_paternal.tsv
+
+  bcftools view -S trd/${FAM}_samples.txt -m2 -M2 -v snps "$VCF" -Ou | \
+    bcftools view -i 'GT[1]="het" && GT[0]="hom"' -Ou | \
+    bcftools query -H -f '%CHROM\t%POS[\t%GT]\n' | thin > trd/${FAM}_maternal.tsv
+
+  echo "  paternal sites: $(($(wc -l < trd/${FAM}_paternal.tsv) - 1)); maternal sites: $(($(wc -l < trd/${FAM}_maternal.tsv) - 1))"
+done

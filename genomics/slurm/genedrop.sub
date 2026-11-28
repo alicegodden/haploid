@@ -1,0 +1,8 @@
+#!/bin/sh
+#SBATCH --job-name=genedrop
+#SBATCH --output=genedrop-%j.out
+#SBATCH --error=genedrop-%j.err
+#SBATCH --mem=8G
+#SBATCH --time=0-04:00
+module add R
+Rscript genedrop_F3_drift.R

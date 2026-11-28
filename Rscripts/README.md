@@ -2,9 +2,9 @@
 
 R scripts and notebooks used for the analyses and figures in:
 
-> Godden, A. M., Alavioon, G., [authors], Francis, R. & Immler, S. *Haploid selection in sperm drives positive selection and regulates transposon insertions.* [Journal, year, DOI — add on publication]
+> Godden, A. M., Alavioon, G., [authors], Francis, R. & Immler, S. *[Title — add on submission]* [Journal, year, DOI — add on publication]
 
-Upstream processing (read alignment, GATK variant calling, RetroSeq TE calling, nf-core/rnaseq) is in the [main repository](https://github.com/alicegodden/haploid) and [variantcalling](https://github.com/alicegodden/variantcalling).
+Upstream processing (read alignment, GATK variant calling, nf-core/rnaseq) is in the [main repository](https://github.com/alicegodden/haploid) and [variantcalling](https://github.com/alicegodden/variantcalling).
 
 ## Scripts
 
@@ -12,12 +12,11 @@ Upstream processing (read alignment, GATK variant calling, RetroSeq TE calling, 
 |---|---|---|---|
 | `fst_tajD_goterms.R` | Identifies the top 1% most diverged 100 kb windows (genome-wide F<sub>ST</sub>), tests per-chromosome enrichment, lists the genes in those windows, runs GO enrichment against a background of all genes in tested windows, and plots Tajima's D and F<sub>ST</sub> for chromosomes 4, 10 and 24 | vcftools `.windowed.weir.fst` and `.Tajima.D` files (F1, F3; SAT vs LAT); Ensembl GRCz11 release 107 GTF | Per-chromosome plots and A4 composite [Fig. X]; gene list [Suppl. Table X]; GO tables and bubble plots [Fig./Suppl. Fig. X] |
 | `deseq2_paired.R` | Differential expression between SAT and LAT offspring with family as a blocking factor (`~ family + treatment`), for brain and testes in F1 and F3, with GO enrichment (clusterProfiler) | nf-core/rnaseq gene count matrices; sample manifest | DE gene tables, heatmaps, GO results [Fig. X] |
-| `Haploid analyses.Rmd` | Main analysis notebook: [list: e.g. variant impact (SnpEff/VEP), TE insertion summaries and GLMMs, PCA] | [inputs] | [Figs. X–Y] |
-| `rnaseq_analysis.Rmd` | [Earlier RNA-seq analysis (unpaired design); superseded by `deseq2_paired.R` — check and state] | [inputs] | [—] |
-| `repeatlandscape.R` | GLM analyses and repeat landscapes from RepeatMasker output. Not used in the final paper; included for completeness | RepeatMasker `.out` / `.align` files | — |
+| `Haploid analyses.Rmd` | Genome PCA (PLINK eigenvectors) and genome-wide FST Manhattan plots | PLINK `.eigenvec`/`.eigenval`, vcftools `.windowed.weir.fst` | Supplementary Fig. 2; Fig. 1 |
+| `rnaseq_analysis.Rmd` | Earlier RNA-seq analysis (unpaired design), superseded by `transcriptome_genes.R`; kept for reference | — | — |
 | `transcriptome_genes.R` | Full RNA-seq and population-genomics pipeline: library QC, family-level and fish-level DESeq2 (testes and brain, F1 and F3), GO enrichment, the transcriptome figure and PCA; the overlap of DE genes with high-impact variant genes (not used in the paper) and with top-FST windows; genome-wide mean FST with a jackknife; FST and Tajima's D figures, including Fig. 2; Supplementary Data File 1 | nf-core salmon gene counts, high-impact variant gene lists, vcftools FST and Tajima's D files, GRCz11_107_genes.gtf | DE and GO tables, supplementary tables, Fig_transcriptome, SuppFig4_PCA, Fig_FST_TajimasD_F1_F3, Fig2_chromosome_views, Supplementary Data File 1, numbers_for_text.txt |
 
-`archive/` holds earlier versions of scripts (e.g. `tajima_fst_plot.R`), kept for reference only.
+`archive/` holds earlier versions of scripts (e.g. `tajima_fst_plot.R`), kept for reference only. `repeatlandscape.R` and the TE analyses moved to `../archive/TE_not_in_paper/`. Tajima's D per treatment, Fig. 2, the transmission test and the drift simulations are in `../genomics/`.
 
 ## Requirements
 

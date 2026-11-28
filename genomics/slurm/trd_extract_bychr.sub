@@ -1,0 +1,67 @@
+#!/bin/sh
+#SBATCH --job-name=TRD_chr
+#SBATCH --array=1-25
+#SBATCH --output=TRDchr-%A_%a.out
+#SBATCH --error=TRDchr-%A_%a.err
+#SBATCH --mem=8G
+#SBATCH --cpus-per-task=4
+#SBATCH --time=0-12:00
+# ---------------------------------------------------------------------------
+# Faster version of trd_extract.sub for a very large VCF.
+# One array task per CHROMOSOME (needs a .tbi or .csi index on the VCF).
+# Each task: (1) reads only its chromosome once and keeps only the pedigree fish
+#            (2) loops over all families on that small file.
+# Afterwards run the combine step at the bottom of this file (in the terminal).
+# ---------------------------------------------------------------------------
+module add bcftools
+
+VCF=SNPSonly_362merged.recode.vcf.gz
+PED=pedigree_F0F1.csv
+MAXSITES=40
+CHR=$SLURM_ARRAY_TASK_ID          # change to chr${SLURM_ARRAY_TASK_ID} if your VCF uses "chr1" names
+mkdir -p trd/bychr tmp
+
+# all fish in the pedigree (parents + offspring)
+awk -F, 'NR>1{gsub(/"/,""); gsub(/\r/,""); print $1}' $PED | sort -u > tmp/ped_samples.txt
+
+# (1) one pass over this chromosome, pedigree fish only, biallelic SNPs
+bcftools view -r "$CHR" -S tmp/ped_samples.txt -m2 -M2 -v snps --threads 4 "$VCF" -Ob -o tmp/chr${CHR}.bcf
+bcftools index tmp/chr${CHR}.bcf
+echo "chr $CHR: $(bcftools index -n tmp/chr${CHR}.bcf) SNPs in pedigree subset"
+
+thin() {
+  awk -v max=$MAXSITES 'BEGIN{OFS="\t"} /^#/{print; next}
+       {w=$1":"int(($2-1)/100000); c[w]++; if (c[w] <= max) print}'
+}
+
+# (2) every family on the small file
+for FAM in $(awk -F, 'NR>1{gsub(/"/,""); gsub(/\r/,""); print $2}' $PED | sort -u); do
+  SIRE=$(awk -F, -v f="$FAM" 'NR>1{gsub(/"/,""); gsub(/\r/,"")} NR>1 && $2==f && $3=="sire"{print $1}' $PED)
+  DAM=$(awk -F, -v f="$FAM" 'NR>1{gsub(/"/,""); gsub(/\r/,"")} NR>1 && $2==f && $3=="dam"{print $1}' $PED)
+  OFF=$(awk -F, -v f="$FAM" 'NR>1{gsub(/"/,""); gsub(/\r/,"")} NR>1 && $2==f && $3=="offspring"{print $1}' $PED)
+  [ -z "$SIRE" ] || [ -z "$DAM" ] && continue
+  S=tmp/${FAM}_chr${CHR}_samples.txt
+  ( echo "$SIRE"; echo "$DAM"; for o in $OFF; do echo "$o"; done ) > $S
+
+  bcftools view -S $S tmp/chr${CHR}.bcf -Ou | \
+    bcftools view -i 'GT[0]="het" && GT[1]="hom"' -Ou | \
+    bcftools query -H -f '%CHROM\t%POS[\t%GT]\n' | thin > trd/bychr/${FAM}_chr${CHR}_paternal.tsv
+  bcftools view -S $S tmp/chr${CHR}.bcf -Ou | \
+    bcftools view -i 'GT[1]="het" && GT[0]="hom"' -Ou | \
+    bcftools query -H -f '%CHROM\t%POS[\t%GT]\n' | thin > trd/bychr/${FAM}_chr${CHR}_maternal.tsv
+done
+rm -f tmp/chr${CHR}.bcf tmp/chr${CHR}.bcf.csi
+echo "chr $CHR done"
+
+# ---------------------------------------------------------------------------
+# COMBINE STEP (run in the terminal once all 25 tasks are COMPLETED):
+#
+# for f in $(ls trd/bychr/*_chr1_paternal.tsv); do
+#   FAM=$(basename $f _chr1_paternal.tsv)
+#   for D in paternal maternal; do
+#     head -1 trd/bychr/${FAM}_chr1_${D}.tsv > trd/${FAM}_${D}.tsv
+#     for c in $(seq 1 25); do tail -n +2 trd/bychr/${FAM}_chr${c}_${D}.tsv >> trd/${FAM}_${D}.tsv; done
+#   done
+#   echo "$FAM: $(($(wc -l < trd/${FAM}_paternal.tsv)-1)) paternal, $(($(wc -l < trd/${FAM}_maternal.tsv)-1)) maternal"
+# done
+# ---------------------------------------------------------------------------

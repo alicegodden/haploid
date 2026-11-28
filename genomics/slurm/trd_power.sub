@@ -1,0 +1,8 @@
+#!/bin/sh
+#SBATCH --job-name=trd_power
+#SBATCH --output=trd_power-%j.out
+#SBATCH --error=trd_power-%j.err
+#SBATCH --mem=8G
+#SBATCH --time=0-04:00
+module add R
+Rscript trd_power.R
