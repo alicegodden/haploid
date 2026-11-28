@@ -1,0 +1,12 @@
+#!/bin/sh
+#SBATCH --job-name=TajD_bytrt
+#SBATCH --array=1-4
+#SBATCH --output=TajD-%A_%a.out
+#SBATCH --error=TajD-%A_%a.err
+#SBATCH --mem=20G
+#SBATCH --cpus-per-task=2
+#SBATCH --time=1-00:00
+# Tajima's D in 100 kb windows, separately for each treatment and generation (F1S, F1L, F3S, F3L)
+module add vcftools
+case $SLURM_ARRAY_TASK_ID in 1) POP=F1S;; 2) POP=F1L;; 3) POP=F3S;; 4) POP=F3L;; esac
+vcftools --gzvcf SNPSonly_362merged.recode.vcf.gz --TajimaD 100000 --keep pop${POP}.txt --out Taj_${POP}_100kbwindow
