@@ -12,7 +12,7 @@ Includes:
 - Filtering and functional categorisation  
 - Plotting of variant distributions and impacts  
 
-### **TE/**
+### **TE/** - Not used in the manuscript
 Analysis of outputs from the **Retroseq** pipeline, including:  
 - Transposable element (TE) insertion detection  
 - Post-processing and filtering of TE calls  
