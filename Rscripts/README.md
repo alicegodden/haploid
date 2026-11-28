@@ -15,6 +15,7 @@ Upstream processing (read alignment, GATK variant calling, RetroSeq TE calling, 
 | `Haploid analyses.Rmd` | Main analysis notebook: [list: e.g. variant impact (SnpEff/VEP), TE insertion summaries and GLMMs, PCA] | [inputs] | [Figs. X–Y] |
 | `rnaseq_analysis.Rmd` | [Earlier RNA-seq analysis (unpaired design); superseded by `deseq2_paired.R` — check and state] | [inputs] | [—] |
 | `repeatlandscape.R` | GLM analyses and repeat landscapes from RepeatMasker output. Not used in the final paper; included for completeness | RepeatMasker `.out` / `.align` files | — |
+| `transcriptome_genes.R` | Full RNA-seq and population-genomics pipeline: library QC, family-level and fish-level DESeq2 (testes and brain, F1 and F3), GO enrichment, the transcriptome figure and PCA; the overlap of DE genes with high-impact variant genes (not used in the paper) and with top-FST windows; genome-wide mean FST with a jackknife; FST and Tajima's D figures, including Fig. 2; Supplementary Data File 1 | nf-core salmon gene counts, high-impact variant gene lists, vcftools FST and Tajima's D files, GRCz11_107_genes.gtf | DE and GO tables, supplementary tables, Fig_transcriptome, SuppFig4_PCA, Fig_FST_TajimasD_F1_F3, Fig2_chromosome_views, Supplementary Data File 1, numbers_for_text.txt |
 
 `archive/` holds earlier versions of scripts (e.g. `tajima_fst_plot.R`), kept for reference only.
 
